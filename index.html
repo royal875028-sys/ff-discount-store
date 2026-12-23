@@ -103,13 +103,13 @@
         import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
-            apiKey: "AIzaSyAwBHrD_iYSa6DZrAAf6XYFV8A5aqjU6jc",
-            authDomain: "ff-discount-store.firebaseapp.com",
-            projectId: "ff-discount-store",
-            storageBucket: "ff-discount-store.firebasestorage.app",
-            messagingSenderId: "555783105885",
-            appId: "1:555783105885:web:4f51b6c9b1ee892386ccb4",
-            measurementId: "G-6RHZKSNBTB"
+            apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
+            authDomain: "ff-discount-store-59e3b.firebaseapp.com",
+            projectId: "ff-discount-store-59e3b",
+            storageBucket: "ff-discount-store-59e3b.firebasestorage.app",
+            messagingSenderId: "1093181350113",
+            appId: "1:1093181350113:web:4889aa835553aadb7817a0",
+            measurementId: "G-MM7B62RES9"
         };
 
         const PACKS = [
@@ -230,4 +230,45 @@
         document.getElementById("submit-order-btn").addEventListener("click", async () => {
             const utr = document.getElementById("utr-input").value.trim();
             if (utr.length < 6) {
-                
+                alert("कृपया सही UTR नंबर डालें।");
+                return;
+            }
+            const record = {
+                pack: selectedPack.name,
+                amount: selectedPack.price,
+                uid: confirmedPlayer?.uid || document.getElementById("uid-input").value.trim() || "NA",
+                playerName: confirmedPlayer?.name || document.getElementById("player-name-input").value.trim() || "Player",
+                utr,
+                createdAt: Date.now()
+            };
+            orders.unshift(record);
+            localStorage.setItem("ff_orders_v1", JSON.stringify(orders));
+            updateOrderBadge();
+            if (db) {
+                try { await addDoc(collection(db, "orders"), { ...record, ts: serverTimestamp() }); } catch {}
+            }
+            document.getElementById("utr-input").value = "";
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            alert("ऑर्डर सेव हो गया!");
+        });
+
+        document.getElementById("orders-btn").addEventListener("click", () => {
+            const latest = orders.slice(0, 5).map(o => `${o.pack} (₹${o.amount}) - UTR: ${o.utr}`).join("\n");
+            alert(latest || "अभी कोई ऑर्डर नहीं है।");
+        });
+
+        document.getElementById("admin-btn").addEventListener("click", () => {
+            const pin = prompt("Admin PIN डालें:");
+            if (pin === "Bittu@9918") {
+                alert(`Firebase Status: ${statusEl.textContent}\nTotal Orders: ${orders.length}`);
+            } else if (pin !== null) {
+                alert("गलत PIN!");
+            }
+        });
+
+        updateOrderBadge();
+        renderPacks();
+    </script>
+</body>
+</html>

@@ -40,6 +40,8 @@
     </header>
 
     <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+        <div id="debug-banner" class="hidden rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs text-rose-200 font-mono"></div>
+
         <section class="rounded-3xl border border-slate-800 bg-slate-900/90 p-5 space-y-3">
             <h2 class="gaming-font text-xl font-bold text-white">1. Player UID &amp; Name डालें</h2>
             <div class="flex flex-col sm:flex-row gap-2.5">
@@ -171,18 +173,16 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        const statusEl = document.getElementById("cloud-status-text");
+        const debugBanner = document.getElementById("debug-banner");
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
-            authDomain: "ff-discount-store-59e3b.firebaseapp.com",
-            projectId: "ff-discount-store-59e3b",
-            storageBucket: "ff-discount-store-59e3b.firebasestorage.app",
-            messagingSenderId: "1093181350113",
-            appId: "1:1093181350113:web:4889aa835553aadb7817a0",
-            measurementId: "G-MM7B62RES9"
-        };
+        function showError(msg) {
+            debugBanner.textContent = msg;
+            debugBanner.classList.remove("hidden");
+        }
+
+        window.addEventListener("error", (e) => showError("JS Error: " + (e.message || "unknown")));
+        window.addEventListener("unhandledrejection", (e) => showError("Promise Error: " + (e.reason?.message || e.reason || "unknown")));
 
         const DEFAULT_PACKS = [
             { id: "weekly_lite", name: "Weekly Lite Membership", price: 45, cat: "membership" },
@@ -210,8 +210,6 @@
         let activeCat = "all";
         let confirmedPlayer = null;
         let orders = JSON.parse(localStorage.getItem("ff_orders_v1") || "[]");
-
-        const statusEl = document.getElementById("cloud-status-text");
         const gridEl = document.getElementById("packs-grid");
 
         function savePacks() {
@@ -283,15 +281,20 @@
         }
 
         let db = null;
+        let fbDoc = null;
+        let fbUpdateDoc = null;
+        let fbAddDoc = null;
+        let fbCollection = null;
+        let fbServerTimestamp = null;
 
         async function setOrderStatus(order, newStatus) {
             order.status = newStatus;
             localStorage.setItem("ff_orders_v1", JSON.stringify(orders));
-            if (db && order.id && !String(order.id).startsWith("local_")) {
+            if (db && fbUpdateDoc && order.id && !String(order.id).startsWith("local_")) {
                 try {
-                    await updateDoc(doc(db, "orders", order.id), {
+                    await fbUpdateDoc(fbDoc(db, "orders", order.id), {
                         status: newStatus,
-                        reviewedAt: serverTimestamp()
+                        reviewedAt: fbServerTimestamp()
                     });
                 } catch (err) {
                     alert("Firestore update failed: " + (err?.message || err));
@@ -342,4 +345,4 @@
                         <span class="text-slate-400 ml-1.5">(${p.cat})</span>
                     </div>
                     <div class="flex gap-1.5">
-                        <button type="button" data-edit="${p.id}" cl
+             

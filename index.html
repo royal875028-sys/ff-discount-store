@@ -117,7 +117,7 @@
         </div>
     </div>
 
-    <!-- Admin Panel Modal (UPI Config + All Packs Add/Edit/Delete + Order Actions) -->
+    <!-- Admin Panel Modal -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
         <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-500/40 bg-slate-900 p-5 space-y-5">
             <div class="flex items-center justify-between">
@@ -128,7 +128,6 @@
                 <button type="button" id="close-admin" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <!-- UPI Auto-Fill Settings -->
             <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-3">
                 <h4 class="text-sm font-extrabold text-white">UPI ID &amp; QR Settings</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -142,7 +141,6 @@
                 </button>
             </div>
 
-            <!-- Add / Edit Pack -->
             <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-3">
                 <h4 id="pack-form-title" class="text-sm font-extrabold text-white">नया Pack जोड़ें</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -165,7 +163,6 @@
                 </div>
             </div>
 
-            <!-- All Packs List -->
             <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2.5">
                 <h4 class="text-sm font-extrabold text-white">All Packs (Edit / Delete)</h4>
                 <div id="admin-packs-list" class="space-y-2"></div>
@@ -200,4 +197,149 @@
         ];
 
         const ADMIN_PIN = "Bittu@9918";
-        let is
+        let isAdminUnlocked = false;
+        let editingPackId = null;
+
+        let packs = JSON.parse(localStorage.getItem("ff_packs_v1") || "null") || [...DEFAULT_PACKS];
+        let upiConfig = JSON.parse(localStorage.getItem("ff_upi_v1") || "null") || {
+            id: "fampay@fam",
+            name: "FF Discount Store"
+        };
+
+        let selectedPack = packs[0] || DEFAULT_PACKS[0];
+        let activeCat = "all";
+        let confirmedPlayer = null;
+        let orders = JSON.parse(localStorage.getItem("ff_orders_v1") || "[]");
+
+        const statusEl = document.getElementById("cloud-status-text");
+        const gridEl = document.getElementById("packs-grid");
+
+        function savePacks() {
+            localStorage.setItem("ff_packs_v1", JSON.stringify(packs));
+            if (!packs.some(p => p.id === selectedPack?.id)) {
+                selectedPack = packs[0] || DEFAULT_PACKS[0];
+            }
+            syncBottomBar();
+            renderPacks();
+            renderAdminPacks();
+        }
+
+        function syncBottomBar() {
+            if (!selectedPack) return;
+            document.getElementById("bar-pack-name").textContent = selectedPack.name;
+            document.getElementById("bar-price").textContent = `₹${selectedPack.price}`;
+        }
+
+        function buildUpiUrl(amount, note = "") {
+            const params = new URLSearchParams({
+                pa: upiConfig.id.trim(),
+                pn: upiConfig.name.trim() || "FF Discount Store",
+                am: String(amount),
+                cu: "INR"
+            });
+            if (note) params.set("tn", note);
+            return `upi://pay?${params.toString()}`;
+        }
+
+        function refreshCheckoutUpi() {
+            const uidText = confirmedPlayer ? `${confirmedPlayer.name} (${confirmedPlayer.uid})` : "UID Pending";
+            document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price} • ${uidText}`;
+            document.getElementById("co-upi-id").textContent = upiConfig.id;
+            const upiUrl = buildUpiUrl(selectedPack.price, selectedPack.name);
+            document.getElementById("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUrl)}`;
+            document.getElementById("upi-intent-link").href = upiUrl;
+        }
+
+        function updateOrderBadge() {
+            document.getElementById("order-count-badge").textContent = String(orders.length);
+        }
+
+        function renderPacks() {
+            const list = activeCat === "all" ? packs : packs.filter(p => p.cat === activeCat);
+            gridEl.innerHTML = list.map(pack => {
+                const active = pack.id === selectedPack?.id ? "pack-selected" : "";
+                return `<button type="button" data-pack-id="${pack.id}" class="pack-card ${active} text-left rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-1.5">
+                    <p class="text-[10px] uppercase tracking-wider text-sky-400 font-bold">${pack.cat}</p>
+                    <p class="gaming-font text-lg font-bold text-white leading-tight">${pack.name}</p>
+                    <p class="text-sm font-extrabold text-amber-400">₹${pack.price}</p>
+                </button>`;
+            }).join("");
+
+            gridEl.querySelectorAll("[data-pack-id]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const found = packs.find(p => p.id === btn.dataset.packId);
+                    if (!found) return;
+                    selectedPack = found;
+                    syncBottomBar();
+                    renderPacks();
+                });
+            });
+        }
+
+        function statusBadge(status) {
+            if (status === "approved") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">APPROVED</span>`;
+            if (status === "rejected") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">REJECTED</span>`;
+            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">PENDING</span>`;
+        }
+
+        let db = null;
+
+        async function setOrderStatus(order, newStatus) {
+            order.status = newStatus;
+            localStorage.setItem("ff_orders_v1", JSON.stringify(orders));
+            if (db && order.id && !String(order.id).startsWith("local_")) {
+                try {
+                    await updateDoc(doc(db, "orders", order.id), {
+                        status: newStatus,
+                        reviewedAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    alert("Firestore update failed: " + (err?.message || err));
+                }
+            }
+            renderOrdersModal();
+        }
+
+        function renderOrdersModal() {
+            const box = document.getElementById("orders-list");
+            if (!orders.length) {
+                box.innerHTML = `<p class="text-xs text-slate-400">अभी कोई ऑर्डर नहीं है।</p>`;
+                return;
+            }
+            box.innerHTML = orders.map((o, idx) => `
+                <div class="rounded-2xl border border-slate-800 bg-slate-950 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm text-white">${o.pack} — ₹${o.amount}</span>
+                            ${statusBadge(o.status)}
+                        </div>
+                        <p class="text-xs text-slate-400 font-mono">UID: ${o.uid || "NA"} • ${o.playerName || "Player"} • UTR: ${o.utr}</p>
+                    </div>
+                    ${isAdminUnlocked ? `
+                        <div class="flex gap-2 shrink-0">
+                            <button type="button" data-idx="${idx}" data-act="approved" class="order-act px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Approve</button>
+                            <button type="button" data-idx="${idx}" data-act="rejected" class="order-act px-3 py-1.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Reject</button>
+                        </div>
+                    ` : `<span class="text-[11px] text-slate-500">Approve/Reject के लिए Lock (🔒) खोलें</span>`}
+                </div>
+            `).join("");
+
+            box.querySelectorAll(".order-act").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const order = orders[Number(btn.dataset.idx)];
+                    if (order) setOrderStatus(order, btn.dataset.act);
+                });
+            });
+        }
+
+        function renderAdminPacks() {
+            const box = document.getElementById("admin-packs-list");
+            box.innerHTML = packs.map(p => `
+                <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2">
+                    <div class="text-xs">
+                        <span class="font-bold text-white">${p.name}</span>
+                        <span class="text-amber-400 font-bold ml-1.5">₹${p.price}</span>
+                        <span class="text-slate-400 ml-1.5">(${p.cat})</span>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" data-edit="${p.id}" cl

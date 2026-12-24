@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bhart FF Store — v23 HD Top-Up Marketplace</title>
+    <title>Bhart FF Store — v24 HD Top-Up Marketplace</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="gaming-font text-2xl font-bold text-white leading-none truncate">FF STORE</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v23 HD</span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v24 HD</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -216,7 +216,7 @@
         </div>
     </div>
 
-    <!-- Separate Checkout Modal (No QR Scanner - Direct UPI Copy + Intent + UTR + Screenshot) -->
+    <!-- Separate Checkout Modal -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
         <div class="glass w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3.5">
             <div class="flex justify-between items-center">
@@ -353,7 +353,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { initializeFirestore, collection, addDoc, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
@@ -489,11 +489,9 @@
 
         async function seedDefaultPackagesIfEmpty() {
             if (!db) return;
-            try {
-                for (const p of DEFAULT_PACKS) {
-                    await setDoc(doc(db, "packages", p.id), p, { merge: true });
-                }
-            } catch {}
+            await Promise.allSettled(
+                DEFAULT_PACKS.map((p, order) => setDoc(doc(db, "packages", p.id), { ...p, order }, { merge: true }))
+            );
         }
 
         const statusText = document.getElementById("cloud-status-text");
@@ -523,9 +521,9 @@
 
         const cloudTimeout = setTimeout(() => {
             if (statusText && statusText.textContent === "Connecting Cloud...") {
-                setCloudState("Local / Check Rules", "err", "Firestore response slow/blocked: Rules publish aur AdBlock/VPN check karein.");
+                setCloudState("Local / Check Rules", "err", "Firestore response slow/blocked: Firestore Database बना है या नहीं, Rules Publish हैं या नहीं, और AdBlock/VPN check करें.");
             }
-        }, 8000);
+        }, 12000);
 
         try {
             const app = initializeApp(firebaseConfig);
@@ -578,9 +576,9 @@
             onSnapshot(collection(db, "packages"), async (snap) => {
                 markLive();
                 if (snap.empty) {
-                    const seededFlag = localStorage.getItem("ff_packages_seeded_v23");
+                    const seededFlag = localStorage.getItem("ff_packages_seeded_v24");
                     if (!seededFlag) {
-                        localStorage.setItem("ff_packages_seeded_v23", "1");
+                        localStorage.setItem("ff_packages_seeded_v24", "1");
                         await seedDefaultPackagesIfEmpty();
                     }
                     return;
@@ -589,11 +587,7 @@
                 cloudPacks.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
                 packs = cloudPacks;
                 localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
-                if (!packs.some(p => p.id === selectedPack.id)) {
-                    selectedPack = packs[0];
-                } else {
-                    selectedPack = packs.find(p => p.id === selectedPack.id) || packs[0];
-                }
+                selectedPack = packs.find(p => p.id === selectedPack.id) || packs[0];
                 renderBar();
                 renderPacks();
                 renderAdminPacks();
@@ -686,7 +680,6 @@
             }
         };
 
-        // Screenshot auto-compress
         document.getElementById("ss-input").onchange = (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
@@ -796,11 +789,7 @@
 
         function savePacks() {
             localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
-            if (!packs.some(p => p.id === selectedPack.id)) {
-                selectedPack = packs[0] || { id: "custom_default", name: "Custom Pack", price: 50, mrp: 60, cat: "diamond", tag: "NEW", glow: CAT_GLOW.diamond };
-            } else {
-                selectedPack = packs.find(p => p.id === selectedPack.id);
-            }
+            selectedPack = packs.find(p => p.id === selectedPack.id) || packs[0] || { id: "custom_default", name: "Custom Pack", price: 50, mrp: 60, cat: "diamond", tag: "NEW", glow: CAT_GLOW.diamond };
             renderBar();
             renderPacks();
             renderAdminPacks();
@@ -870,16 +859,14 @@
             resetPkgForm();
             savePacks();
             if (db) {
-                try {
-                    for (const p of packs) {
-                        await setDoc(doc(db, "packages", p.id), p, { merge: true });
-                    }
-                } catch {}
+                await Promise.allSettled(
+                    packs.map(p => setDoc(doc(db, "packages", p.id), p, { merge: true }))
+                );
             }
             showToast("Default packages restore और sync हो गए!", "info");
         };
 
-        document.getElementById("pack-form").onsubmit = (e) => {
+        document.getElementById("pack-form").onsubmit = async (e) => {
             e.preventDefault();
             const editId = document.getElementById("pkg-id").value.trim();
             const name = document.getElementById("pkg-name").value.trim();

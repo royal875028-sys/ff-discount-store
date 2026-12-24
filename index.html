@@ -157,6 +157,7 @@
                         <button type="button" data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold tab-active">All</button>
                         <button type="button" data-cat="membership" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">Memberships</button>
                         <button type="button" data-cat="diamond" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">Diamonds</button>
+                        <button type="button" data-cat="redeem" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">Redeem Codes</button>
                     </div>
                 </div>
             </div>
@@ -234,6 +235,7 @@
             <div class="bg-white p-3.5 rounded-2xl flex flex-col items-center gap-1.5">
                 <img id="upi-qr-img" src="" alt="QR" class="w-40 h-40 object-contain">
                 <span id="co-upi-id" class="text-xs font-mono font-bold text-slate-900"></span>
+                <span id="co-qr-mode" class="text-[10px] font-semibold text-slate-600">Auto-filled amount QR</span>
             </div>
             <a id="upi-intent-link" href="#" class="block text-center py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">UPI App खोलें</a>
             <input id="utr-input" type="tel" maxlength="12" placeholder="12-digit UTR / Ref Number" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono outline-none focus:border-amber-400">
@@ -268,11 +270,21 @@
                 <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3"><p class="text-[11px] text-amber-300">Pending</p><p id="kpi-pending" class="text-xl font-black text-amber-400">0</p></div>
                 <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3"><p class="text-[11px] text-emerald-300">Approved</p><p id="kpi-revenue" class="text-xl font-black text-emerald-400">₹0</p></div>
             </div>
-            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2">
-                <p class="text-xs font-bold text-white">UPI ID</p>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+                <p class="text-xs font-bold text-white">UPI ID &amp; Custom QR Code</p>
                 <div class="flex gap-2">
-                    <input id="admin-upi-id" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
+                    <input id="admin-upi-id" type="text" placeholder="yourname@upi" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
                     <button type="button" id="save-upi-btn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">
+                        <i class="fa-solid fa-upload mr-1 text-amber-400"></i>QR Image Upload
+                        <input id="admin-qr-file" type="file" accept="image/*" class="hidden">
+                    </label>
+                    <button type="button" id="clear-qr-btn" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 text-xs font-bold">
+                        Auto QR पर लौटें
+                    </button>
+                    <span id="admin-qr-status" class="text-[11px] text-slate-400">Auto UPI QR active</span>
                 </div>
             </div>
             <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2">
@@ -291,9 +303,26 @@
                     <select id="pack-cat" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs">
                         <option value="membership">membership</option>
                         <option value="diamond">diamond</option>
+                        <option value="redeem">redeem</option>
                     </select>
                 </div>
                 <button type="button" id="add-pack-btn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Add Pack</button>
+            </div>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-white">Redeem Code Stock (Auto-Delivery)</p>
+                    <span id="admin-code-stock-count" class="text-[11px] text-emerald-300 font-mono">0 available</span>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2">
+                    <select id="code-pack-select" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs"></select>
+                    <input id="code-value-input" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono uppercase">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="add-code-btn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Add Code</button>
+                    <button type="button" id="bulk-code-btn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Bulk Paste (1 per line)</button>
+                </div>
+                <textarea id="bulk-code-textarea" rows="3" placeholder="ABCD-1234-EFGH-5678&#10;IJKL-9012-MNOP-3456" class="hidden w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono uppercase"></textarea>
+                <div id="admin-codes-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
             </div>
             <div id="admin-orders-list" class="space-y-2"></div>
         </div>
@@ -322,7 +351,11 @@
             { id: "d_310", name: "310 Diamonds", price: 240, mrp: 290, cat: "diamond", tag: "SAVE 17%", glow: "rgba(34, 211, 238, 0.34)" },
             { id: "d_520", name: "520 Diamonds", price: 399, mrp: 490, cat: "diamond", tag: "SAVE 19%", glow: "rgba(59, 130, 246, 0.35)" },
             { id: "d_1060", name: "1060 Diamonds", price: 790, mrp: 990, cat: "diamond", tag: "PRO", glow: "rgba(99, 102, 241, 0.36)" },
-            { id: "d_5600", name: "5600 Diamonds", price: 3950, mrp: 4999, cat: "diamond", tag: "WHALE", glow: "rgba(245, 158, 11, 0.38)" }
+            { id: "d_5600", name: "5600 Diamonds", price: 3950, mrp: 4999, cat: "diamond", tag: "WHALE", glow: "rgba(245, 158, 11, 0.38)" },
+            { id: "rc_10", name: "₹10 Google Play Redeem Code", price: 9, mrp: 10, cat: "redeem", tag: "CHEAP", glow: "rgba(16, 185, 129, 0.34)" },
+            { id: "rc_29", name: "₹29 Google Play Redeem Code", price: 26, mrp: 29, cat: "redeem", tag: "SAVE 10%", glow: "rgba(52, 211, 153, 0.34)" },
+            { id: "rc_50", name: "₹50 Google Play Redeem Code", price: 44, mrp: 50, cat: "redeem", tag: "SAVE 12%", glow: "rgba(34, 197, 94, 0.34)" },
+            { id: "rc_100", name: "₹100 Google Play Redeem Code", price: 88, mrp: 100, cat: "redeem", tag: "SAVE 12%", glow: "rgba(20, 184, 166, 0.34)" }
         ];
 
         function packSvg(p) {
@@ -338,6 +371,22 @@
                         </defs>
                         <path d="M10 46L14 20L25 32L32 14L39 32L50 20L54 46H10Z" fill="url(#g_${p.id})" stroke="#fff" stroke-opacity="0.45" stroke-width="1.5"/>
                         <rect x="10" y="49" width="44" height="6" rx="3" fill="#fbbf24"/>
+                    </svg>
+                `;
+            }
+            if (p.cat === "redeem") {
+                return `
+                    <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+                        <defs>
+                            <linearGradient id="r_${p.id}" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#34d399"/>
+                                <stop offset="0.55" stop-color="#10b981"/>
+                                <stop offset="1" stop-color="#0ea5e9"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="8" y="15" width="48" height="34" rx="8" fill="url(#r_${p.id})" stroke="#d1fae5" stroke-opacity="0.5" stroke-width="1.5"/>
+                        <path d="M26 23L42 32L26 41V23Z" fill="#052e16" fill-opacity="0.72"/>
+                        <circle cx="46" cy="21" r="3" fill="#fef08a"/>
                     </svg>
                 `;
             }
@@ -362,6 +411,8 @@
 
         let packs = JSON.parse(localStorage.getItem("ff_packs_pro") || "null") || [...DEFAULT_PACKS];
         let upiId = localStorage.getItem("ff_upi_clean") || "fampay@fam";
+        let upiPayeeName = localStorage.getItem("ff_upi_name") || "FF Discount Store";
+        let customQrDataUrl = localStorage.getItem("ff_custom_qr") || "";
         let supportWa = localStorage.getItem("ff_support_wa") || "919876543210";
         let supportTg = localStorage.getItem("ff_support_tg") || "ffdiscountstore_support";
         let selectedPack = packs[0];
@@ -369,6 +420,7 @@
         let sortMode = "default";
         let searchQuery = "";
         let allOrders = JSON.parse(localStorage.getItem("ff_orders_clean") || "[]");
+        let redeemCodes = JSON.parse(localStorage.getItem("ff_redeem_codes") || "[]");
         let myOrderIds = new Set(JSON.parse(localStorage.getItem("ff_my_order_ids") || "[]"));
         let adminUnlocked = false;
 
@@ -463,7 +515,7 @@
             document.getElementById("kpi-revenue").textContent = `₹${allOrders.filter(o => o.status === "approved").reduce((s, o) => s + Number(o.amount || 0), 0)}`;
 
             document.getElementById("orders-list").innerHTML = mine.length
-                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b class="text-white">${o.pack} — ₹${o.amount}</b> <span class="text-amber-300">[${o.status || "pending"}]</span><p class="text-slate-400 font-mono">UID: ${o.uid || "NA"} • UTR: ${o.utr}</p></div>`).join("")
+                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs space-y-1"><div class="flex items-center justify-between gap-2"><b class="text-white">${o.pack} — ₹${o.amount}</b><span class="text-amber-300">[${o.status || "pending"}]</span></div><p class="text-slate-400 font-mono">UID: ${o.uid || "NA"} • UTR: ${o.utr}</p>${o.redeemCode ? `<div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-mono flex items-center justify-between gap-2"><span>Code: <b>${o.redeemCode}</b></span><button type="button" onclick="navigator.clipboard?.writeText('${o.redeemCode}')" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]">Copy</button></div>` : ""}</div>`).join("")
                 : `<p class="text-xs text-slate-400">आपका कोई ऑर्डर नहीं मिला।</p>`;
 
             document.getElementById("admin-orders-list").innerHTML = allOrders.length
@@ -475,10 +527,24 @@
                     const o = allOrders[Number(btn.dataset.i)];
                     if (!o) return;
                     o.status = btn.dataset.s;
+                    if (o.status === "approved" && !o.redeemCode && (o.packCat === "redeem" || /redeem code/i.test(String(o.pack || "")))) {
+                        const idx = redeemCodes.findIndex(c => !c.used && (!o.packId || c.packId === o.packId));
+                        if (idx !== -1) {
+                            o.redeemCode = redeemCodes[idx].code;
+                            redeemCodes[idx].used = true;
+                            redeemCodes[idx].usedForOrderId = o.id;
+                            localStorage.setItem("ff_redeem_codes", JSON.stringify(redeemCodes));
+                        }
+                    }
                     localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
                     renderOrders();
+                    renderAdminCodes();
                     if (db && o.id && !String(o.id).startsWith("local_")) {
-                        try { await updateDoc(doc(db, "orders", o.id), { status: o.status, reviewedAt: serverTimestamp() }); } catch {}
+                        try {
+                            const patch = { status: o.status, reviewedAt: serverTimestamp() };
+                            if (o.redeemCode) patch.redeemCode = o.redeemCode;
+                            await updateDoc(doc(db, "orders", o.id), patch);
+                        } catch {}
                     }
                 };
             });
@@ -543,11 +609,33 @@
         };
 
         const coModal = document.getElementById("checkout-modal");
+        function syncQrStatusUi() {
+            const st = document.getElementById("admin-qr-status");
+            if (!st) return;
+            if (customQrDataUrl) {
+                st.textContent = "Custom QR uploaded (Fixed/Static)";
+                st.className = "text-[11px] text-emerald-300 font-semibold";
+            } else {
+                st.textContent = "Auto UPI QR active (Amount pre-filled)";
+                st.className = "text-[11px] text-sky-300 font-semibold";
+            }
+        }
+
         document.getElementById("checkout-btn").onclick = () => {
-            const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=FF%20Discount%20Store&am=${selectedPack.price}&cu=INR`;
-            document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price}`;
+            const uid = (document.getElementById("uid-input")?.value || "").trim() || "NA";
+            const note = `${selectedPack.name} UID ${uid}`.slice(0, 50);
+            const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiPayeeName)}&am=${encodeURIComponent(String(selectedPack.price))}&cu=INR&tn=${encodeURIComponent(note)}`;
+            document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price} (UID: ${uid})`;
             document.getElementById("co-upi-id").textContent = upiId;
-            document.getElementById("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+            const qrImg = document.getElementById("upi-qr-img");
+            const modeEl = document.getElementById("co-qr-mode");
+            if (customQrDataUrl) {
+                qrImg.src = customQrDataUrl;
+                modeEl.textContent = `Custom QR • कृपया ₹${selectedPack.price} मैन्युअल भरें`;
+            } else {
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+                modeEl.textContent = `Auto-filled QR • ₹${selectedPack.price} पहले से भरा है`;
+            }
             document.getElementById("upi-intent-link").href = upiUrl;
             coModal.classList.remove("hidden"); coModal.classList.add("flex");
         };
@@ -557,6 +645,8 @@
             const utr = document.getElementById("utr-input").value.trim();
             if (utr.length < 6) return alert("सही UTR डालें");
             const rec = {
+                packId: selectedPack.id,
+                packCat: selectedPack.cat,
                 pack: selectedPack.name,
                 amount: selectedPack.price,
                 uid: document.getElementById("uid-input").value.trim() || "NA",
@@ -586,9 +676,11 @@
         document.getElementById("admin-btn").onclick = () => {
             if (!adminUnlocked) { const pin = prompt("Admin PIN:"); if (pin !== "Bittu@9918") return pin !== null && alert("गलत PIN"); adminUnlocked = true; }
             document.getElementById("admin-upi-id").value = upiId;
+            syncQrStatusUi();
             document.getElementById("admin-wa-num").value = supportWa;
             document.getElementById("admin-tg-user").value = supportTg;
             renderOrders();
+            renderAdminCodes();
             admModal.classList.remove("hidden"); admModal.classList.add("flex");
         };
         document.getElementById("close-admin").onclick = () => { admModal.classList.add("hidden"); admModal.classList.remove("flex"); };
@@ -597,6 +689,31 @@
             const v = document.getElementById("admin-upi-id").value.trim();
             if (!v.includes("@")) return alert("सही UPI ID डालें");
             upiId = v; localStorage.setItem("ff_upi_clean", upiId); alert("UPI सेव हो गया!");
+        };
+        document.getElementById("admin-qr-file").onchange = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 1.5 * 1024 * 1024) return alert("कृपया 1.5 MB से छोटी QR इमेज चुनें");
+            const reader = new FileReader();
+            reader.onload = () => {
+                customQrDataUrl = String(reader.result || "");
+                try {
+                    localStorage.setItem("ff_custom_qr", customQrDataUrl);
+                } catch {
+                    alert("QR इमेज बहुत बड़ी है; छोटी इमेज चुनें।");
+                    customQrDataUrl = "";
+                    return;
+                }
+                syncQrStatusUi();
+                alert("Custom QR सेव हो गया!");
+            };
+            reader.readAsDataURL(file);
+        };
+        document.getElementById("clear-qr-btn").onclick = () => {
+            customQrDataUrl = "";
+            localStorage.removeItem("ff_custom_qr");
+            syncQrStatusUi();
+            alert("Auto UPI QR वापस चालू हो गया!");
         };
         document.getElementById("save-support-btn").onclick = () => {
             const wa = document.getElementById("admin-wa-num").value.replace(/\D/g, "");
@@ -620,9 +737,73 @@
             renderPacks();
         };
 
+        function renderAdminCodes() {
+            const sel = document.getElementById("code-pack-select");
+            const redeemPacks = packs.filter(p => p.cat === "redeem");
+            if (sel) {
+                sel.innerHTML = redeemPacks.length
+                    ? redeemPacks.map(p => `<option value="${p.id}">${p.name} (₹${p.price})</option>`).join("")
+                    : `<option value="rc_custom">Redeem Code</option>`;
+            }
+            const avail = redeemCodes.filter(c => !c.used).length;
+            const cntEl = document.getElementById("admin-code-stock-count");
+            if (cntEl) cntEl.textContent = `${avail} available`;
+
+            const listEl = document.getElementById("admin-codes-list");
+            if (listEl) {
+                listEl.innerHTML = redeemCodes.length
+                    ? redeemCodes.slice(0, 30).map((c, idx) => `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono"><span class="text-white truncate">${c.code} <span class="text-slate-400">(${c.packName || c.packId})</span></span><span class="${c.used ? "text-rose-400" : "text-emerald-400"} font-bold shrink-0">${c.used ? "USED" : "READY"}</span><button type="button" data-del="${idx}" class="del-code text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button></div>`).join("")
+                    : `<p class="text-[11px] text-slate-400">अभी कोई Redeem Code स्टॉक में नहीं है।</p>`;
+                listEl.querySelectorAll(".del-code").forEach(btn => {
+                    btn.onclick = () => {
+                        redeemCodes.splice(Number(btn.dataset.del), 1);
+                        localStorage.setItem("ff_redeem_codes", JSON.stringify(redeemCodes));
+                        renderAdminCodes();
+                    };
+                });
+            }
+        }
+
+        function pushCodes(rawLines) {
+            const packId = document.getElementById("code-pack-select").value;
+            const pObj = packs.find(p => p.id === packId);
+            const packName = pObj ? pObj.name : "Redeem Code";
+            let added = 0;
+            rawLines.forEach(line => {
+                const code = line.trim().toUpperCase();
+                if (code.length >= 6) {
+                    redeemCodes.unshift({ id: "rc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), packId, packName, code, used: false });
+                    added++;
+                }
+            });
+            if (!added) return alert("कृपया कम से कम 1 वैध Redeem Code डालें।");
+            localStorage.setItem("ff_redeem_codes", JSON.stringify(redeemCodes));
+            renderAdminCodes();
+            alert(`${added} Redeem Code स्टॉक में जुड़ गए!`);
+        }
+
+        document.getElementById("add-code-btn").onclick = () => {
+            const v = document.getElementById("code-value-input").value.trim();
+            pushCodes([v]);
+            document.getElementById("code-value-input").value = "";
+        };
+        document.getElementById("bulk-code-btn").onclick = () => {
+            const ta = document.getElementById("bulk-code-textarea");
+            if (ta.classList.contains("hidden")) {
+                ta.classList.remove("hidden");
+                ta.focus();
+            } else {
+                const lines = ta.value.split(/\r?\n/);
+                pushCodes(lines);
+                ta.value = "";
+                ta.classList.add("hidden");
+            }
+        };
+
         renderBar();
         renderPacks();
         renderOrders();
+        renderAdminCodes();
     </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bhart FF Store — v23 HD Top-Up Marketplace</title>
+    <title>Bhart FF Store — v24 HD Top-Up Marketplace</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="gaming-font text-2xl font-bold text-white leading-none truncate">FF STORE</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v23 HD</span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v24 HD</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -489,11 +489,9 @@
 
         async function seedDefaultPackagesIfEmpty() {
             if (!db) return;
-            try {
-                for (const p of DEFAULT_PACKS) {
-                    await setDoc(doc(db, "packages", p.id), p, { merge: true });
-                }
-            } catch {}
+            await Promise.allSettled(
+                DEFAULT_PACKS.map((p, order) => setDoc(doc(db, "packages", p.id), { ...p, order }, { merge: true }))
+            );
         }
 
         const statusText = document.getElementById("cloud-status-text");
@@ -525,38 +523,52 @@
             if (statusText && statusText.textContent === "Connecting Cloud...") {
                 setCloudState("Local / Check Rules", "err", "Firestore response slow/blocked: Rules publish aur AdBlock/VPN check karein.");
             }
-        }, 8000);
+        }, 12000);
 
         try {
             const app = initializeApp(firebaseConfig);
-            db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+            db = initializeFirestore(app, {});
 
-            const markLive = () => {
-                clearTimeout(cloudTimeout);
-                liveCollections += 1;
-                setCloudState("Firebase Live", "ok", "");
+            const listenerState = { orders: null, settings: null, packages: null };
+            const syncCloudStatus = () => {
+                const vals = Object.values(listenerState);
+                if (vals.some(v => v === "ok")) {
+                    clearTimeout(cloudTimeout);
+                    liveCollections = vals.filter(v => v === "ok").length;
+                    const errs = Object.entries(listenerState).filter(([, v]) => v && v !== "ok");
+                    if (errs.length) {
+                        setCloudState("Firebase Live (Partial)", "ok", errs.map(([k, m]) => `${k}: ${m}`).join(" | "));
+                    } else {
+                        setCloudState("Firebase Live", "ok", "");
+                    }
+                }
             };
-
+            const markLive = (name) => {
+                listenerState[name] = "ok";
+                syncCloudStatus();
+            };
             const onSnapErr = (name) => (err) => {
                 clearTimeout(cloudTimeout);
                 console.error(name, err);
                 const code = err?.code || "error";
+                listenerState[name] = code;
                 if (liveCollections === 0) {
                     setCloudState(`Cloud Error (${code})`, "err", `${name}: ${err?.message || code}`);
                 } else {
+                    syncCloudStatus();
                     showToast(`${name} sync error: ${code}`, "error");
                 }
             };
 
             onSnapshot(collection(db, "orders"), (snap) => {
-                markLive();
+                markLive("orders");
                 allOrders = snap.docs.map(d => ({ id: d.id, status: "pending", ...d.data() }));
                 localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
                 renderOrders();
             }, onSnapErr("orders"));
 
             onSnapshot(doc(db, "settings", "store"), (snap) => {
-                markLive();
+                markLive("settings");
                 if (snap.exists()) {
                     const data = snap.data() || {};
                     if (data.upiId) {
@@ -576,11 +588,11 @@
             }, onSnapErr("settings"));
 
             onSnapshot(collection(db, "packages"), async (snap) => {
-                markLive();
+                markLive("packages");
                 if (snap.empty) {
-                    const seededFlag = localStorage.getItem("ff_packages_seeded_v23");
+                    const seededFlag = localStorage.getItem("ff_packages_seeded_v24");
                     if (!seededFlag) {
-                        localStorage.setItem("ff_packages_seeded_v23", "1");
+                        localStorage.setItem("ff_packages_seeded_v24", "1");
                         await seedDefaultPackagesIfEmpty();
                     }
                     return;

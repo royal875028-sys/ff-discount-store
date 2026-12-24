@@ -55,6 +55,7 @@
     </style>
 </head>
 <body class="min-h-screen pb-28">
+    <div id="toast-box" class="fixed top-16 right-4 z-[60] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
     <div id="err-box" class="hidden bg-rose-950 border-b border-rose-500/40 text-rose-200 text-xs px-4 py-2 text-center font-mono"></div>
 
     <!-- Top Header -->
@@ -349,6 +350,20 @@
         </div>
     </div>
 
+    <!-- Admin PIN Modal -->
+    <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
+        <div class="glass w-full max-w-sm rounded-3xl p-5 space-y-3.5">
+            <div class="flex justify-between items-center">
+                <h3 class="gaming-font text-xl font-bold text-amber-400">Admin Login</h3>
+                <button type="button" id="close-admin-pin" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400">Admin Suite खोलने के लिए PIN डालें।</p>
+            <input id="admin-pin-input" type="password" placeholder="Enter Admin PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-amber-400">
+            <p id="admin-pin-error" class="hidden text-[11px] text-rose-400 font-semibold">गलत PIN, दोबारा कोशिश करें।</p>
+            <button type="button" id="submit-admin-pin-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold">Unlock Admin</button>
+        </div>
+    </div>
+
     <!-- Edit Pack Modal -->
     <div id="edit-pack-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
         <div class="glass w-full max-w-md rounded-3xl p-5 space-y-3.5">
@@ -489,6 +504,25 @@
         let adminUnlocked = false;
         let blockedUids = new Set(JSON.parse(localStorage.getItem("ff_blocked_uids") || "[]"));
         let verifiedUids = new Set(JSON.parse(localStorage.getItem("ff_verified_uids") || "[]"));
+
+        
+        const toastBox = document.getElementById("toast-box");
+        function showToast(msg, type = "info") {
+            if (!toastBox) return;
+            const el = document.createElement("div");
+            const colors = {
+                error: "bg-rose-950/95 border-rose-500/60 text-rose-200",
+                success: "bg-emerald-950/95 border-emerald-500/60 text-emerald-200",
+                info: "bg-slate-900/95 border-amber-400/50 text-amber-200"
+            };
+            el.className = `px-4 py-2.5 rounded-2xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            toastBox.appendChild(el);
+            setTimeout(() => {
+                el.classList.add("opacity-0", "translate-y-1");
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
+        }
 
         const statusEl = document.getElementById("cloud-status-text");
         const statusDot = document.getElementById("status-dot");
@@ -748,7 +782,7 @@
         document.getElementById("copy-order-summary-btn").onclick = async () => {
             const uid = (document.getElementById("uid-input")?.value || "").trim() || "NA";
             const text = `UID: ${uid} | Pack: ${selectedPack.name} (₹${selectedPack.price})`;
-            try { await navigator.clipboard.writeText(text); alert("कॉपी हो गया: " + text); } catch { alert(text); }
+            try { await navigator.clipboard.writeText(text); showToast("कॉपी हो गया: " + text, "success"); } catch { showToast(text, "info"); }
         };
 
         const coModal = document.getElementById("checkout-modal");
@@ -767,7 +801,7 @@
         document.getElementById("checkout-btn").onclick = () => {
             const check = validatePlayerDetails(true);
             if (!check.ok) {
-                alert(check.uidMsg || check.nameMsg);
+                showToast(check.uidMsg || check.nameMsg, "error");
                 return;
             }
             const uid = check.uid;
@@ -791,7 +825,7 @@
 
         document.getElementById("submit-order-btn").onclick = async () => {
             const utr = document.getElementById("utr-input").value.trim();
-            if (utr.length < 6) return alert("सही UTR डालें");
+            if (utr.length < 6) return showToast("सही UTR डालें", "error");
             const rec = {
                 packId: selectedPack.id,
                 packCat: selectedPack.cat,
@@ -813,7 +847,7 @@
             renderOrders();
             document.getElementById("utr-input").value = "";
             coModal.classList.add("hidden"); coModal.classList.remove("flex");
-            alert("ऑर्डर सबमिट हो गया!");
+            showToast("ऑर्डर सबमिट हो गया!", "success");
         };
 
         const ordModal = document.getElementById("orders-modal");
@@ -821,8 +855,11 @@
         document.getElementById("close-orders").onclick = () => { ordModal.classList.add("hidden"); ordModal.classList.remove("flex"); };
 
         const admModal = document.getElementById("admin-modal");
-        document.getElementById("admin-btn").onclick = () => {
-            if (!adminUnlocked) { const pin = prompt("Admin PIN:"); if (pin !== "Bittu@9918") return pin !== null && alert("गलत PIN"); adminUnlocked = true; }
+        const pinModal = document.getElementById("admin-pin-modal");
+        const pinInput = document.getElementById("admin-pin-input");
+        const pinErr = document.getElementById("admin-pin-error");
+
+        function openAdminSuite() {
             document.getElementById("admin-upi-id").value = upiId;
             syncQrStatusUi();
             document.getElementById("admin-wa-num").value = supportWa;
@@ -833,30 +870,53 @@
             renderAdminPacks();
             renderAdminCodes();
             admModal.classList.remove("hidden"); admModal.classList.add("flex");
+        }
+
+        document.getElementById("admin-btn").onclick = () => {
+            if (adminUnlocked) return openAdminSuite();
+            pinInput.value = "";
+            pinErr.classList.add("hidden");
+            pinModal.classList.remove("hidden"); pinModal.classList.add("flex");
+            pinInput.focus();
+        };
+        document.getElementById("close-admin-pin").onclick = () => {
+            pinModal.classList.add("hidden"); pinModal.classList.remove("flex");
+        };
+        document.getElementById("submit-admin-pin-btn").onclick = () => {
+            if (pinInput.value.trim() !== "Bittu@9918") {
+                pinErr.classList.remove("hidden");
+                return;
+            }
+            adminUnlocked = true;
+            pinModal.classList.add("hidden"); pinModal.classList.remove("flex");
+            openAdminSuite();
+        };
+        pinInput.onkeydown = (e) => {
+            if (e.key === "Enter") document.getElementById("submit-admin-pin-btn").click();
         };
         document.getElementById("close-admin").onclick = () => { admModal.classList.add("hidden"); admModal.classList.remove("flex"); };
 
         document.getElementById("save-upi-btn").onclick = () => {
             const v = document.getElementById("admin-upi-id").value.trim();
-            if (!v.includes("@")) return alert("सही UPI ID डालें");
-            upiId = v; localStorage.setItem("ff_upi_clean", upiId); alert("UPI सेव हो गया!");
+            if (!v.includes("@")) return showToast("सही UPI ID डालें", "error");
+            upiId = v; localStorage.setItem("ff_upi_clean", upiId); showToast("UPI सेव हो गया!", "success");
         };
         document.getElementById("admin-qr-file").onchange = (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
-            if (file.size > 1.5 * 1024 * 1024) return alert("कृपया 1.5 MB से छोटी QR इमेज चुनें");
+            if (file.size > 1.5 * 1024 * 1024) return showToast("कृपया 1.5 MB से छोटी QR इमेज चुनें", "error");
             const reader = new FileReader();
             reader.onload = () => {
                 customQrDataUrl = String(reader.result || "");
                 try {
                     localStorage.setItem("ff_custom_qr", customQrDataUrl);
                 } catch {
-                    alert("QR इमेज बहुत बड़ी है; छोटी इमेज चुनें।");
+                    showToast("QR इमेज बहुत बड़ी है; छोटी इमेज चुनें।", "error");
                     customQrDataUrl = "";
                     return;
                 }
                 syncQrStatusUi();
-                alert("Custom QR सेव हो गया!");
+                showToast("Custom QR सेव हो गया!", "success");
             };
             reader.readAsDataURL(file);
         };
@@ -864,7 +924,7 @@
             customQrDataUrl = "";
             localStorage.removeItem("ff_custom_qr");
             syncQrStatusUi();
-            alert("Auto UPI QR वापस चालू हो गया!");
+            showToast("Auto UPI QR वापस चालू हो गया!", "info");
         };
         document.getElementById("save-uid-lists-btn").onclick = () => {
             const parseList = (val) => val.split(/[\s,]+/).map(s => s.replace(/\D/g, "")).filter(s => s.length >= 7 && s.length <= 12);
@@ -873,24 +933,24 @@
             localStorage.setItem("ff_blocked_uids", JSON.stringify([...blockedUids]));
             localStorage.setItem("ff_verified_uids", JSON.stringify([...verifiedUids]));
             validatePlayerDetails(false);
-            alert("UID lists सेव हो गईं!");
+            showToast("UID lists सेव हो गईं!", "success");
         };
         document.getElementById("save-support-btn").onclick = () => {
             const wa = document.getElementById("admin-wa-num").value.replace(/\D/g, "");
             const tg = document.getElementById("admin-tg-user").value.trim().replace(/^@/, "");
-            if (wa.length < 10) return alert("सही WhatsApp नंबर डालें");
+            if (wa.length < 10) return showToast("सही WhatsApp नंबर डालें", "error");
             supportWa = wa;
             supportTg = tg || "ffdiscountstore_support";
             localStorage.setItem("ff_support_wa", supportWa);
             localStorage.setItem("ff_support_tg", supportTg);
             updateSupportLinks();
-            alert("Support contacts सेव हो गए!");
+            showToast("Support contacts सेव हो गए!", "success");
         };
         document.getElementById("add-pack-btn").onclick = () => {
             const name = document.getElementById("pack-name").value.trim();
             const price = Number(document.getElementById("pack-price").value);
             const cat = document.getElementById("pack-cat").value;
-            if (!name || !price) return alert("Name और Price डालें");
+            if (!name || !price) return showToast("Name और Price डालें", "error");
             packs.push({ id: "p_" + Date.now(), name, price, mrp: Math.round(price * 1.22), cat, tag: "NEW", glow: "rgba(56,189,248,0.3)" });
             localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
             document.getElementById("pack-name").value = ""; document.getElementById("pack-price").value = "";
@@ -938,10 +998,10 @@
                     added++;
                 }
             });
-            if (!added) return alert("कृपया कम से कम 1 वैध Redeem Code डालें।");
+            if (!added) return showToast("कृपया कम से कम 1 वैध Redeem Code डालें।", "error");
             localStorage.setItem("ff_redeem_codes", JSON.stringify(redeemCodes));
             renderAdminCodes();
-            alert(`${added} Redeem Code स्टॉक में जुड़ गए!`);
+            showToast(`${added} Redeem Code स्टॉक में जुड़ गए!`, "success");
         }
 
         document.getElementById("add-code-btn").onclick = () => {
@@ -986,7 +1046,7 @@
             const mrp = Number(document.getElementById("edit-pack-mrp").value) || Math.round(price * 1.22);
             const cat = document.getElementById("edit-pack-cat").value;
             const tag = (document.getElementById("edit-pack-tag").value.trim() || cat).toUpperCase();
-            if (!name || !price) return alert("Name और Price डालें");
+            if (!name || !price) return showToast("Name और Price डालें", "error");
             const idx = packs.findIndex(x => x.id === id);
             if (idx === -1) return;
             packs[idx] = { ...packs[idx], name, price, mrp, cat, tag };
@@ -998,7 +1058,7 @@
             renderAdminCodes();
             editPackModal.classList.add("hidden");
             editPackModal.classList.remove("flex");
-            alert("Pack अपडेट हो गया!");
+            showToast("Pack अपडेट हो गया!", "success");
         };
         document.getElementById("delete-pack-btn").onclick = () => {
             const id = document.getElementById("edit-pack-id").value;
@@ -1015,7 +1075,7 @@
             renderAdminCodes();
         };
         function deletePackById(id) {
-            if (packs.length <= 1) return alert("कम से कम 1 pack रहना ज़रूरी है");
+            if (packs.length <= 1) return showToast("कम से कम 1 pack रहना ज़रूरी है", "error");
             const target = packs.find(x => x.id === id);
             if (!target) return;
             if (!confirm(`क्या आप "${target.name}" pack को delete करना चाहते हैं?`)) return;

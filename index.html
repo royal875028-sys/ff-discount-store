@@ -126,13 +126,19 @@
 
         <!-- Player Details Bar -->
         <section class="glass rounded-3xl p-4 sm:p-5 grid sm:grid-cols-2 gap-3">
-            <div class="relative">
-                <i class="fa-solid fa-id-card text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
-                <input id="uid-input" type="tel" maxlength="12" placeholder="Free Fire UID (उदा. 1234567890)" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm font-mono">
+            <div class="space-y-1">
+                <div class="relative">
+                    <i class="fa-solid fa-id-card text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input id="uid-input" type="tel" maxlength="12" placeholder="Free Fire UID (7–12 अंक, उदा. 1234567890)" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm font-mono">
+                </div>
+                <p id="uid-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
             </div>
-            <div class="relative">
-                <i class="fa-solid fa-user text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
-                <input id="player-name-input" type="text" maxlength="24" placeholder="In-Game Player Name" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm">
+            <div class="space-y-1">
+                <div class="relative">
+                    <i class="fa-solid fa-user text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input id="player-name-input" type="text" maxlength="24" placeholder="In-Game Player Name (कम से कम 2 अक्षर)" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm">
+                </div>
+                <p id="player-name-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
             </div>
         </section>
 
@@ -294,6 +300,14 @@
                     <input id="admin-tg-user" type="text" placeholder="Telegram username (without @)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
                 </div>
                 <button type="button" id="save-support-btn" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">Save Support</button>
+            </div>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2">
+                <p class="text-xs font-bold text-white">UID Risk Controls (Blocked / Verified)</p>
+                <div class="grid sm:grid-cols-2 gap-2">
+                    <textarea id="admin-blocked-uids" rows="2" placeholder="Blocked UIDs (comma या new line से अलग करें)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono"></textarea>
+                    <textarea id="admin-verified-uids" rows="2" placeholder="Verified UIDs (comma या new line से अलग करें)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono"></textarea>
+                </div>
+                <button type="button" id="save-uid-lists-btn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save UID Lists</button>
             </div>
             <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2">
                 <p class="text-xs font-bold text-white">Add Pack</p>
@@ -473,6 +487,8 @@
         let redeemCodes = JSON.parse(localStorage.getItem("ff_redeem_codes") || "[]");
         let myOrderIds = new Set(JSON.parse(localStorage.getItem("ff_my_order_ids") || "[]"));
         let adminUnlocked = false;
+        let blockedUids = new Set(JSON.parse(localStorage.getItem("ff_blocked_uids") || "[]"));
+        let verifiedUids = new Set(JSON.parse(localStorage.getItem("ff_verified_uids") || "[]"));
 
         const statusEl = document.getElementById("cloud-status-text");
         const statusDot = document.getElementById("status-dot");
@@ -565,11 +581,11 @@
             document.getElementById("kpi-revenue").textContent = `₹${allOrders.filter(o => o.status === "approved").reduce((s, o) => s + Number(o.amount || 0), 0)}`;
 
             document.getElementById("orders-list").innerHTML = mine.length
-                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs space-y-1"><div class="flex items-center justify-between gap-2"><b class="text-white">${o.pack} — ₹${o.amount}</b><span class="text-amber-300">[${o.status || "pending"}]</span></div><p class="text-slate-400 font-mono">UID: ${o.uid || "NA"} • UTR: ${o.utr}</p>${o.redeemCode ? `<div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-mono flex items-center justify-between gap-2"><span>Code: <b>${o.redeemCode}</b></span><button type="button" onclick="navigator.clipboard?.writeText('${o.redeemCode}')" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]">Copy</button></div>` : ""}</div>`).join("")
+                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs space-y-1"><div class="flex items-center justify-between gap-2"><b class="text-white">${o.pack} — ₹${o.amount}</b><span class="text-amber-300">[${o.status || "pending"}]</span></div><p class="text-slate-400 font-mono">UID: ${o.uid || "NA"} • Name: ${o.playerName || "Player"} • UTR: ${o.utr}</p>${o.redeemCode ? `<div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-mono flex items-center justify-between gap-2"><span>Code: <b>${o.redeemCode}</b></span><button type="button" onclick="navigator.clipboard?.writeText('${o.redeemCode}')" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]">Copy</button></div>` : ""}</div>`).join("")
                 : `<p class="text-xs text-slate-400">आपका कोई ऑर्डर नहीं मिला।</p>`;
 
             document.getElementById("admin-orders-list").innerHTML = allOrders.length
-                ? allOrders.map((o, i) => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-2 text-xs"><div><b class="text-white">${o.pack} — ₹${o.amount}</b> <span class="text-amber-300">[${o.status || "pending"}]</span><p class="text-slate-400 font-mono">UID: ${o.uid || "NA"} • UTR: ${o.utr}</p></div><div class="flex gap-1.5"><button type="button" data-i="${i}" data-s="approved" class="act px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve</button><button type="button" data-i="${i}" data-s="rejected" class="act px-2.5 py-1 rounded bg-rose-500 text-white font-bold">Reject</button></div></div>`).join("")
+                ? allOrders.map((o, i) => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-2 text-xs"><div><b class="text-white">${o.pack} — ₹${o.amount}</b> <span class="text-amber-300">[${o.status || "pending"}]</span><p class="text-slate-400 font-mono">UID: ${o.uid || "NA"} • Name: ${o.playerName || "Player"} • UTR: ${o.utr}</p></div><div class="flex gap-1.5"><button type="button" data-i="${i}" data-s="approved" class="act px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve</button><button type="button" data-i="${i}" data-s="rejected" class="act px-2.5 py-1 rounded bg-rose-500 text-white font-bold">Reject</button></div></div>`).join("")
                 : `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं है।</p>`;
 
             document.querySelectorAll(".act").forEach(btn => {
@@ -634,7 +650,84 @@
             errBox.classList.remove("hidden");
         }
 
-        document.getElementById("uid-input").oninput = updateSupportLinks;
+        const uidInputEl = document.getElementById("uid-input");
+        const nameInputEl = document.getElementById("player-name-input");
+        const uidErrEl = document.getElementById("uid-error");
+        const nameErrEl = document.getElementById("player-name-error");
+
+        function validatePlayerDetails(showAlerts = false) {
+            const rawUid = uidInputEl.value.trim();
+            const rawName = nameInputEl.value.trim();
+            let uidMsg = "";
+            let nameMsg = "";
+
+            if (!rawUid) {
+                uidMsg = "गलत/खाली UID: कृपया Free Fire UID डालें।";
+            } else if (!/^\d+$/.test(rawUid)) {
+                uidMsg = "गलत UID: UID में केवल अंक (0–9) होने चाहिए।";
+            } else if (rawUid.length < 7 || rawUid.length > 12) {
+                uidMsg = "गलत UID: UID 7 से 12 अंकों के बीच होना चाहिए।";
+            } else if (/^(\d)\1+$/.test(rawUid)) {
+                uidMsg = "गलत UID: एक ही अंक दोहराया गया UID मान्य नहीं है।";
+            } else if (blockedUids.has(rawUid)) {
+                uidMsg = "गलत / Blocked UID: यह UID store पर block है।";
+            }
+
+            if (!rawName) {
+                nameMsg = "नाम ज़रूरी है: कृपया In-Game Player Name डालें।";
+            } else if (rawName.length < 2) {
+                nameMsg = "गलत नाम: Player Name कम से कम 2 अक्षरों का होना चाहिए।";
+            }
+
+            if (!uidMsg && verifiedUids.has(rawUid)) {
+                uidErrEl.textContent = "Verified UID ✓ (Admin सूची में दर्ज)";
+                uidErrEl.className = "text-[11px] text-emerald-400 font-semibold px-1";
+            } else {
+                uidErrEl.className = "hidden text-[11px] text-rose-400 font-semibold px-1";
+            }
+            if (uidMsg) {
+                uidErrEl.textContent = uidMsg;
+                uidErrEl.classList.remove("hidden");
+                uidInputEl.classList.remove("border-slate-700/80", "focus:border-amber-400");
+                uidInputEl.classList.add("border-rose-500", "focus:border-rose-400");
+            } else {
+                uidErrEl.textContent = "";
+                uidErrEl.classList.add("hidden");
+                uidInputEl.classList.remove("border-rose-500", "focus:border-rose-400");
+                uidInputEl.classList.add("border-slate-700/80", "focus:border-amber-400");
+            }
+
+            if (nameMsg) {
+                nameErrEl.textContent = nameMsg;
+                nameErrEl.classList.remove("hidden");
+                nameInputEl.classList.remove("border-slate-700/80", "focus:border-amber-400");
+                nameInputEl.classList.add("border-rose-500", "focus:border-rose-400");
+            } else {
+                nameErrEl.textContent = "";
+                nameErrEl.classList.add("hidden");
+                nameInputEl.classList.remove("border-rose-500", "focus:border-rose-400");
+                nameInputEl.classList.add("border-slate-700/80", "focus:border-amber-400");
+            }
+
+            const ok = !uidMsg && !nameMsg;
+            if (!ok && showAlerts) {
+                if (uidMsg) uidInputEl.focus();
+                else if (nameMsg) nameInputEl.focus();
+            }
+            return { ok, uid: rawUid, playerName: rawName, uidMsg, nameMsg };
+        }
+
+        uidInputEl.oninput = () => {
+            updateSupportLinks();
+            if (uidInputEl.value.trim().length > 0 || !uidErrEl.classList.contains("hidden")) {
+                validatePlayerDetails(false);
+            }
+        };
+        nameInputEl.oninput = () => {
+            if (nameInputEl.value.trim().length > 0 || !nameErrEl.classList.contains("hidden")) {
+                validatePlayerDetails(false);
+            }
+        };
         document.getElementById("pack-search").oninput = (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderPacks(); };
         document.getElementById("pack-sort").onchange = (e) => { sortMode = e.target.value; renderPacks(); };
         document.getElementById("my-order-search").oninput = () => renderOrders();
@@ -672,7 +765,12 @@
         }
 
         document.getElementById("checkout-btn").onclick = () => {
-            const uid = (document.getElementById("uid-input")?.value || "").trim() || "NA";
+            const check = validatePlayerDetails(true);
+            if (!check.ok) {
+                alert(check.uidMsg || check.nameMsg);
+                return;
+            }
+            const uid = check.uid;
             const note = `${selectedPack.name} UID ${uid}`.slice(0, 50);
             const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiPayeeName)}&am=${encodeURIComponent(String(selectedPack.price))}&cu=INR&tn=${encodeURIComponent(note)}`;
             document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price} (UID: ${uid})`;
@@ -699,8 +797,8 @@
                 packCat: selectedPack.cat,
                 pack: selectedPack.name,
                 amount: selectedPack.price,
-                uid: document.getElementById("uid-input").value.trim() || "NA",
-                playerName: document.getElementById("player-name-input").value.trim() || "Player",
+                uid: uidInputEl.value.trim(),
+                playerName: nameInputEl.value.trim(),
                 utr,
                 clientKey,
                 status: "pending",
@@ -729,6 +827,8 @@
             syncQrStatusUi();
             document.getElementById("admin-wa-num").value = supportWa;
             document.getElementById("admin-tg-user").value = supportTg;
+            document.getElementById("admin-blocked-uids").value = [...blockedUids].join("\n");
+            document.getElementById("admin-verified-uids").value = [...verifiedUids].join("\n");
             renderOrders();
             renderAdminPacks();
             renderAdminCodes();
@@ -765,6 +865,15 @@
             localStorage.removeItem("ff_custom_qr");
             syncQrStatusUi();
             alert("Auto UPI QR वापस चालू हो गया!");
+        };
+        document.getElementById("save-uid-lists-btn").onclick = () => {
+            const parseList = (val) => val.split(/[\s,]+/).map(s => s.replace(/\D/g, "")).filter(s => s.length >= 7 && s.length <= 12);
+            blockedUids = new Set(parseList(document.getElementById("admin-blocked-uids").value));
+            verifiedUids = new Set(parseList(document.getElementById("admin-verified-uids").value));
+            localStorage.setItem("ff_blocked_uids", JSON.stringify([...blockedUids]));
+            localStorage.setItem("ff_verified_uids", JSON.stringify([...verifiedUids]));
+            validatePlayerDetails(false);
+            alert("UID lists सेव हो गईं!");
         };
         document.getElementById("save-support-btn").onclick = () => {
             const wa = document.getElementById("admin-wa-num").value.replace(/\D/g, "");

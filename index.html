@@ -82,7 +82,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <p id="cloud-status-text" class="text-[11px] text-amber-300 font-semibold truncate">Connecting Cloud...</p>
+                        <button type="button" id="cloud-status-text" title="Retry" class="text-[11px] text-amber-300 font-semibold truncate text-left hover:underline">Connecting Cloud...</button>
                     </div>
                 </div>
             </div>
@@ -231,7 +231,7 @@
             <div class="bg-slate-950 p-4 rounded-2xl border border-amber-400/30 space-y-3">
                 <div class="flex flex-col items-center gap-2">
                     <div class="p-2.5 bg-white rounded-2xl shadow-md">
-                        <img id="co-qr-img" src="" alt="Auto-Fill UPI QR Code" class="w-44 h-44 object-contain">
+                        <img id="co-qr-img" src="" alt="Auto-Fill UPI QR Code" class="w-44 h-44 object-contain" onerror="this.style.display='none'">
                     </div>
                     <p id="co-qr-caption" class="text-[11px] text-emerald-300 font-semibold text-center"></p>
                 </div>
@@ -400,6 +400,13 @@
         let adminUnlocked = false, db = null;
         let currentScreenshotData = "";
 
+        function escHtml(v) {
+            return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+        function safeDataUrl(v) {
+            const s = String(v || "").trim();
+            return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s) ? s : "";
+        }
         const toastBox = document.getElementById("toast-box");
         function showToast(msg, type = "info") {
             const el = document.createElement("div");
@@ -417,10 +424,11 @@
         }
 
         function renderBar() {
-            document.getElementById("bar-pack-name").textContent = selectedPack.name;
-            document.getElementById("bar-price").textContent = `₹${selectedPack.price}`;
-            document.getElementById("bar-mrp").textContent = `₹${selectedPack.mrp || Math.round(selectedPack.price * 1.22)}`;
-            document.getElementById("bar-art").innerHTML = packSvg(selectedPack);
+            const p = selectedPack || packs[0] || { name: "No Pack Available", price: 0, mrp: 0, cat: "diamond" };
+            document.getElementById("bar-pack-name").textContent = p.name;
+            document.getElementById("bar-price").textContent = `₹${p.price}`;
+            document.getElementById("bar-mrp").textContent = `₹${p.mrp || Math.round(p.price * 1.22)}`;
+            document.getElementById("bar-art").innerHTML = packSvg(p);
         }
 
         function renderPacks() {
@@ -429,14 +437,14 @@
             if (sortMode === "asc") list.sort((a, b) => a.price - b.price);
             if (sortMode === "desc") list.sort((a, b) => b.price - a.price);
             document.getElementById("packs-grid").innerHTML = list.map(p => `
-                <button type="button" data-id="${p.id}" class="pack-card ${p.id === selectedPack.id ? "pack-selected" : ""} text-left rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+                <button type="button" data-id="${p.id}" class="pack-card ${selectedPack && p.id === selectedPack.id ? "pack-selected" : ""} text-left rounded-2xl p-3.5 flex flex-col justify-between gap-3">
                     <div class="flex items-center justify-between">
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/15 text-amber-300">${p.tag || p.cat}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/15 text-amber-300">${escHtml(p.tag || p.cat)}</span>
                         <span class="text-[10px] font-bold text-emerald-300">SAVE</span>
                     </div>
                     <div class="pack-art rounded-2xl py-5 flex items-center justify-center" style="--glow:${p.glow}">${packSvg(p)}</div>
                     <div>
-                        <p class="gaming-font text-lg font-bold text-white truncate">${p.name}</p>
+                        <p class="gaming-font text-lg font-bold text-white truncate">${escHtml(p.name)}</p>
                         <p class="text-base font-black text-amber-400">₹${p.price} <span class="text-[11px] text-slate-400 line-through">₹${p.mrp || ""}</span></p>
                     </div>
                 </button>
@@ -454,29 +462,33 @@
             document.getElementById("kpi-pending").textContent = String(allOrders.filter(o => (o.status || "pending") === "pending").length);
             document.getElementById("kpi-revenue").textContent = `₹${allOrders.filter(o => o.status === "approved").reduce((s, o) => s + Number(o.amount || 0), 0)}`;
             document.getElementById("orders-list").innerHTML = mine.length
-                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b>${o.pack} — ₹${o.amount}</b> <span class="text-amber-300">[${o.status}]</span><p class="text-slate-400 font-mono">UID: ${o.uid} • Name: ${o.playerName || "-"} • UTR: ${o.utr}</p></div>`).join("")
+                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span><p class="text-slate-400 font-mono">UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")} • UTR: ${escHtml(o.utr)}</p></div>`).join("")
                 : `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं मिला।</p>`;
             document.getElementById("admin-orders-list").innerHTML = allOrders.length
-                ? allOrders.map((o, i) => `
+                ? allOrders.map((o, i) => {
+                    const proof = safeDataUrl(o.screenshot);
+                    return `
                     <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2 text-xs">
                         <div class="flex items-center justify-between gap-2">
                             <div>
-                                <b>${o.pack} — ₹${o.amount}</b> <span class="text-amber-300">[${o.status}]</span>
-                                <p class="text-slate-400 font-mono">UID: ${o.uid} • Name: ${o.playerName || "-"} • UTR: ${o.utr}</p>
+                                <b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span>
+                                <p class="text-slate-400 font-mono">UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")} • UTR: ${escHtml(o.utr)}</p>
                             </div>
                             <div class="flex gap-1.5 shrink-0">
                                 <button type="button" data-i="${i}" data-s="approved" class="act px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve</button>
                                 <button type="button" data-i="${i}" data-s="rejected" class="act px-2.5 py-1 rounded bg-rose-500 text-white font-bold">Reject</button>
                             </div>
                         </div>
-                        ${o.screenshot ? `<img src="${o.screenshot}" alt="Proof" class="w-full max-h-40 object-contain rounded-lg border border-slate-800 bg-black/40">` : ""}
+                        ${proof ? `<img src="${proof}" alt="Proof" class="w-full max-h-40 object-contain rounded-lg border border-slate-800 bg-black/40">` : ""}
                     </div>
-                `).join("")
+                `;
+                }).join("")
                 : `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं है।</p>`;
             document.querySelectorAll(".act").forEach(btn => {
                 btn.onclick = async () => {
                     const o = allOrders[Number(btn.dataset.i)];
                     if (!o) return;
+                    const prevStatus = o.status || "pending";
                     o.status = btn.dataset.s;
                     localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
                     renderOrders();
@@ -485,6 +497,9 @@
                             await updateDoc(doc(db, "orders", o.id), { status: o.status, reviewedAt: serverTimestamp() });
                             showToast(`Order ${o.status}`, "success");
                         } catch (e) {
+                            o.status = prevStatus;
+                            localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
+                            renderOrders();
                             showToast(`Cloud update failed: ${e?.code || e?.message || "error"}`, "error");
                         }
                     }
@@ -500,6 +515,12 @@
         }
 
         const statusText = document.getElementById("cloud-status-text");
+        document.getElementById("cloud-status-text")?.addEventListener("click", () => {
+            if (statusText && statusText.textContent !== "Firebase Live") {
+                location.reload();
+            }
+        });
+
         const statusDot = document.getElementById("status-dot");
         const errBox = document.getElementById("err-box");
         let liveCollections = 0;
@@ -606,12 +627,12 @@
                 cloudPacks.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
                 packs = cloudPacks;
                 localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
-                if (!packs.some(p => p.id === selectedPack.id)) {
+                if (!selectedPack || !packs.some(p => p.id === selectedPack.id)) {
                     selectedPack = packs[0];
                 } else {
                     selectedPack = packs.find(p => p.id === selectedPack.id) || packs[0];
                 }
-                renderBar();
+        renderBar();
                 renderPacks();
                 renderAdminPacks();
             }, onSnapErr("packages"));
@@ -680,13 +701,14 @@
                 return;
             }
 
+            if (!selectedPack) { showToast("कृपया पहले कोई पैक चुनें", "error"); return; }
             const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiPayeeName)}&am=${encodeURIComponent(String(selectedPack.price))}&cu=INR`;
             const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUrl)}`;
             document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price}`;
             document.getElementById("co-player").textContent = `UID: ${details.uid} • Name: ${details.name}`;
             document.getElementById("co-upi-id").textContent = upiId;
             document.getElementById("upi-intent-link").href = upiUrl;
-            document.getElementById("co-qr-img").src = qrApiUrl;
+            const qrEl = document.getElementById("co-qr-img"); qrEl.style.display = ""; qrEl.src = qrApiUrl;
             document.getElementById("co-qr-caption").textContent = `स्कैन करते ही ₹${selectedPack.price} अपने आप भर जाएगा (Direct to ${upiId})`;
             coModal.classList.remove("hidden");
             coModal.classList.add("flex");
@@ -717,7 +739,9 @@
                     canvas.width = img.width * scale;
                     canvas.height = img.height * scale;
                     canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                    currentScreenshotData = canvas.toDataURL("image/jpeg", 0.65);
+                    const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+                    if (dataUrl.length > 500000) { showToast("स्क्रीनशॉट बहुत बड़ा है, छोटा इमेज चुनें", "error"); return; }
+                    currentScreenshotData = dataUrl;
                     const prev = document.getElementById("ss-preview");
                     prev.src = currentScreenshotData;
                     prev.classList.remove("hidden");
@@ -802,7 +826,11 @@
                     await setDoc(doc(db, "settings", "store"), { upiId, payeeName: upiPayeeName, updatedAt: serverTimestamp() }, { merge: true });
                     showToast("UPI सब users के लिए live sync हो गया!", "success");
                     return;
-                } catch {}
+                } catch (e) {
+                    console.error("UPI sync failed:", e);
+                    showToast(`UPI local में सेव हुआ, cloud sync failed (${e?.code || "error"})`, "error");
+                    return;
+                }
             }
             showToast("UPI local में सेव हुआ (Cloud check करें)", "info");
         };
@@ -843,7 +871,7 @@
                 ? packs.map(p => `
                     <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs">
                         <div class="min-w-0">
-                            <p class="font-bold text-white truncate">${p.name} <span class="text-[10px] text-amber-300 font-normal">[${p.cat}]</span></p>
+                            <p class="font-bold text-white truncate">${escHtml(p.name)} <span class="text-[10px] text-amber-300 font-normal">[${escHtml(p.cat)}]</span></p>
                             <p class="text-slate-400 font-mono">₹${p.price} <span class="line-through">₹${p.mrp || ""}</span> • Tag: ${p.tag || "-"}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -875,10 +903,11 @@
                     const delId = btn.dataset.del;
                     packs = packs.filter(x => x.id !== delId);
                     savePacks();
+                    let synced = false;
                     if (db) {
-                        try { await deleteDoc(doc(db, "packages", delId)); } catch {}
+                        try { await deleteDoc(doc(db, "packages", delId)); synced = true; } catch (e) { console.error("Delete sync failed:", e); }
                     }
-                    showToast("Package delete हो गया (live sync)!", "success");
+                    showToast(synced ? "Package delete हो गया (live sync)!" : "Package local में delete हुआ (cloud sync pending)", synced ? "success" : "info");
                 };
             });
         }
@@ -888,14 +917,16 @@
             packs = DEFAULT_PACKS.map((p, idx) => ({ ...p, order: idx }));
             resetPkgForm();
             savePacks();
+            let synced = false;
             if (db) {
                 try {
                     for (const p of packs) {
                         await setDoc(doc(db, "packages", p.id), p, { merge: true });
                     }
-                } catch {}
+                    synced = true;
+                } catch (e) { console.error("Reset sync failed:", e); }
             }
-            showToast("Default packages restore और sync हो गए!", "info");
+            showToast(synced ? "Default packages restore और sync हो गए!" : "Default packages local में restore हुए (cloud sync pending)", "info");
         };
 
         document.getElementById("pack-form").onsubmit = async (e) => {
@@ -921,10 +952,11 @@
                     }
                     return p;
                 });
+                let synced = false;
                 if (db && updatedPack) {
-                    try { await setDoc(doc(db, "packages", editId), updatedPack, { merge: true }); } catch {}
+                    try { await setDoc(doc(db, "packages", editId), updatedPack, { merge: true }); synced = true; } catch (e) { console.error("Update sync failed:", e); }
                 }
-                showToast("Package update और live sync हो गया!", "success");
+                showToast(synced ? "Package update और live sync हो गया!" : "Package local में update हुआ (cloud sync pending)", synced ? "success" : "info");
             } else {
                 const newPack = {
                     id: "pkg_" + Date.now(),
@@ -938,10 +970,11 @@
                 };
                 packs.unshift(newPack);
                 selectedPack = newPack;
+                let synced = false;
                 if (db) {
-                    try { await setDoc(doc(db, "packages", newPack.id), newPack, { merge: true }); } catch {}
+                    try { await setDoc(doc(db, "packages", newPack.id), newPack, { merge: true }); synced = true; } catch (e) { console.error("Add sync failed:", e); }
                 }
-                showToast("नया package add और live sync हो गया!", "success");
+                showToast(synced ? "नया package add और live sync हो गया!" : "नया package local में add हुआ (cloud sync pending)", synced ? "success" : "info");
             }
             resetPkgForm();
             savePacks();

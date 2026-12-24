@@ -261,3 +261,41 @@
                         <option value="membership">membership</option>
                         <option value="diamond">diamond</option>
                     </select>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" id="save-pack-btn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Save Pack</button>
+                    <button type="button" id="reset-pack-form-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Reset Defaults</button>
+                </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2.5">
+                <h4 class="text-sm font-extrabold text-white"><i class="fa-solid fa-layer-group text-sky-400 mr-1.5"></i>All Packs (Edit / Delete)</h4>
+                <div id="admin-packs-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
+            authDomain: "ff-discount-store-59e3b.firebaseapp.com",
+            projectId: "ff-discount-store-59e3b",
+            storageBucket: "ff-discount-store-59e3b.firebasestorage.app",
+            messagingSenderId: "1093181350113",
+            appId: "1:1093181350113:web:4889aa835553aadb7817a0",
+            measurementId: "G-MM7B62RES9"
+        };
+
+        const DEFAULT_PACKS = [
+            { id: "weekly_lite", name: "Weekly Lite Membership", price: 45, cat: "membership", tag: "POPULAR" },
+            { id: "weekly", name: "Weekly Membership", price: 159, cat: "membership", tag: "HOT" },
+            { id: "monthly", name: "Monthly Membership", price: 799, cat: "membership", tag: "BEST VALUE" },
+            { id: "evo_pass", name: "Evo Access Pass", price: 120, cat: "membership", tag: "NEW" },
+            { id: "d_100", name: "100 Diamonds", price: 85, cat: "diamond", tag: "" },
+            { id: "d_310", name: "310 Diamonds", price: 240, cat: "diamond", tag: "SAVE ₹10" },
+            { id: "d_520", name: "520 Diamonds", price: 399, cat: "diamond", tag: "HOT" },
+            { id: "d_1060", name: "1060 Diamonds", price: 790, cat: "diamond", tag: "POPULAR" },
+            { id: "d_5600", name: "5600 Diamonds", price: 3950, cat: "diamond", 

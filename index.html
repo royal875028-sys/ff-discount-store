@@ -528,7 +528,7 @@
             if (statusText && statusText.textContent === "Connecting Cloud...") {
                 setCloudState("Local / Check Rules", "err", "Firestore response slow/blocked: Rules publish aur AdBlock/VPN check karein.");
             }
-        }, 12000);
+        }, 8000);
 
         try {
             const app = initializeApp(firebaseConfig);
@@ -736,8 +736,8 @@
             const rec = {
                 pack: selectedPack.name,
                 amount: selectedPack.price,
-                uid: uidEl.value.trim(),
-                playerName: nameEl.value.trim(),
+                uid: details.uid,
+                playerName: details.name,
                 utr,
                 screenshot: currentScreenshotData,
                 clientKey,
@@ -745,7 +745,7 @@
                 createdAt: Date.now()
             };
             let id = "local_" + Date.now();
-            if (db) { try { const ref = await addDoc(collection(db, "orders"), { ...rec, ts: serverTimestamp() }); id = ref.id; } catch {} }
+            if (db) { try { const ref = await addDoc(collection(db, "orders"), { ...rec, ts: serverTimestamp() }); id = ref.id; } catch (e) { console.error("Order cloud save failed:", e); showToast("Order local mein save hua (Cloud check karein)", "info"); } }
             myOrderIds.add(id);
             localStorage.setItem("ff_my_order_ids", JSON.stringify([...myOrderIds]));
             allOrders.unshift({ id, ...rec });
@@ -898,7 +898,7 @@
             showToast("Default packages restore और sync हो गए!", "info");
         };
 
-        document.getElementById("pack-form").onsubmit = (e) => {
+        document.getElementById("pack-form").onsubmit = async (e) => {
             e.preventDefault();
             const editId = document.getElementById("pkg-id").value.trim();
             const name = document.getElementById("pkg-name").value.trim();

@@ -293,4 +293,33 @@
         document.getElementById("close-orders").onclick = () => { ordModal.classList.add("hidden"); ordModal.classList.remove("flex"); };
 
         const admModal = document.getElementById("admin-modal");
-        document.getElementById
+        document.getElementById("admin-btn").onclick = () => {
+            if (!adminUnlocked) { const pin = prompt("Admin PIN:"); if (pin !== "Bittu@9918") return pin !== null && alert("गलत PIN"); adminUnlocked = true; }
+            document.getElementById("admin-upi-id").value = upiId;
+            renderOrders();
+            admModal.classList.remove("hidden"); admModal.classList.add("flex");
+        };
+        document.getElementById("close-admin").onclick = () => { admModal.classList.add("hidden"); admModal.classList.remove("flex"); };
+
+        document.getElementById("save-upi-btn").onclick = () => {
+            const v = document.getElementById("admin-upi-id").value.trim();
+            if (!v.includes("@")) return alert("सही UPI ID डालें");
+            upiId = v; localStorage.setItem("ff_upi_clean", upiId); alert("UPI सेव हो गया!");
+        };
+        document.getElementById("add-pack-btn").onclick = () => {
+            const name = document.getElementById("pack-name").value.trim();
+            const price = Number(document.getElementById("pack-price").value);
+            const cat = document.getElementById("pack-cat").value;
+            if (!name || !price) return alert("Name और Price डालें");
+            packs.push({ id: "p_" + Date.now(), name, price, cat });
+            localStorage.setItem("ff_packs_clean", JSON.stringify(packs));
+            document.getElementById("pack-name").value = ""; document.getElementById("pack-price").value = "";
+            renderPacks();
+        };
+
+        renderBar();
+        renderPacks();
+        renderOrders();
+    </script>
+</body>
+</html>

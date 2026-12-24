@@ -410,7 +410,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { initializeFirestore, getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeFirestore, getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
@@ -506,6 +506,48 @@
         let adminUnlocked = false;
         let blockedUids = new Set(JSON.parse(localStorage.getItem("ff_blocked_uids") || "[]"));
         let verifiedUids = new Set(JSON.parse(localStorage.getItem("ff_verified_uids") || "[]"));
+        let configLoadedFromCloud = false;
+
+        function buildConfigPayload() {
+            return {
+                upiId,
+                upiPayeeName,
+                customQrDataUrl,
+                supportWa,
+                supportTg,
+                packs,
+                redeemCodes,
+                blockedUids: [...blockedUids],
+                verifiedUids: [...verifiedUids],
+                updatedAt: Date.now()
+            };
+        }
+
+        function saveLocalConfigCache() {
+            localStorage.setItem("ff_upi_clean", upiId);
+            localStorage.setItem("ff_upi_name", upiPayeeName);
+            if (customQrDataUrl) {
+                try { saveLocalConfigCache(); } catch {}
+            } else {
+                localStorage.removeItem("ff_custom_qr");
+            }
+            localStorage.setItem("ff_support_wa", supportWa);
+            localStorage.setItem("ff_support_tg", supportTg);
+            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            syncConfigToFirestore();
+            localStorage.setItem("ff_blocked_uids", JSON.stringify([...blockedUids]));
+            localStorage.setItem("ff_verified_uids", JSON.stringify([...verifiedUids]));
+        }
+
+        async function syncConfigToFirestore() {
+            saveLocalConfigCache();
+            if (!db) return;
+            try {
+                await setDoc(doc(db, "config", "store"), buildConfigPayload(), { merge: true });
+            } catch (e) {
+                showToast("Cloud config sync failed: " + (e?.message || "check rules"), "error");
+            }
+        }
 
         
         const toastBox = document.getElementById("toast-box");
@@ -635,7 +677,7 @@
                             o.redeemCode = redeemCodes[idx].code;
                             redeemCodes[idx].used = true;
                             redeemCodes[idx].usedForOrderId = o.id;
-                            localStorage.setItem("ff_redeem_codes", JSON.stringify(redeemCodes));
+                            syncConfigToFirestore();
                         }
                     }
                     localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
@@ -665,6 +707,44 @@
                     statusDot.className = "w-2 h-2 rounded-full bg-slate-400";
                 }
             }, 8000);
+            onSnapshot(doc(db, "config", "store"), async (snap) => {
+                if (snap.exists()) {
+                    const cfg = snap.data() || {};
+                    configLoadedFromCloud = true;
+                    if (typeof cfg.upiId === "string" && cfg.upiId.includes("@")) upiId = cfg.upiId.trim();
+                    if (typeof cfg.upiPayeeName === "string" && cfg.upiPayeeName.trim()) upiPayeeName = cfg.upiPayeeName.trim();
+                    if (typeof cfg.customQrDataUrl === "string") customQrDataUrl = cfg.customQrDataUrl;
+                    if (typeof cfg.supportWa === "string" && cfg.supportWa.trim()) supportWa = cfg.supportWa.trim();
+                    if (typeof cfg.supportTg === "string" && cfg.supportTg.trim()) supportTg = cfg.supportTg.trim();
+                    if (Array.isArray(cfg.packs) && cfg.packs.length) {
+                        packs = cfg.packs;
+                        const stillExists = packs.find(p => p.id === selectedPack?.id);
+                        selectedPack = stillExists || packs[0];
+                    }
+                    if (Array.isArray(cfg.redeemCodes)) redeemCodes = cfg.redeemCodes;
+                    if (Array.isArray(cfg.blockedUids)) blockedUids = new Set(cfg.blockedUids.map(String));
+                    if (Array.isArray(cfg.verifiedUids)) verifiedUids = new Set(cfg.verifiedUids.map(String));
+                    saveLocalConfigCache();
+                    renderBar();
+                    renderPacks();
+                    renderAdminPacks();
+                    renderAdminCodes();
+                    syncQrStatusUi();
+                    validatePlayerDetails(false);
+                    if (!admModal.classList.contains("hidden")) {
+                        document.getElementById("admin-upi-id").value = upiId;
+                        document.getElementById("admin-wa-num").value = supportWa;
+                        document.getElementById("admin-tg-user").value = supportTg;
+                        document.getElementById("admin-blocked-uids").value = [...blockedUids].join("\n");
+                        document.getElementById("admin-verified-uids").value = [...verifiedUids].join("\n");
+                    }
+                } else if (!configLoadedFromCloud) {
+                    try { await setDoc(doc(db, "config", "store"), buildConfigPayload(), { merge: true }); } catch {}
+                }
+            }, (err) => {
+                console.warn("Config listener error:", err);
+            });
+
             onSnapshot(collection(db, "orders"), (snap) => {
                 clearTimeout(t);
                 errBox.classList.add("hidden");
@@ -901,7 +981,7 @@
         document.getElementById("save-upi-btn").onclick = () => {
             const v = document.getElementById("admin-upi-id").value.trim();
             if (!v.includes("@")) return showToast("सही UPI ID डालें", "error");
-            upiId = v; localStorage.setItem("ff_upi_clean", upiId); showToast("UPI सेव हो गया!", "success");
+            upiId = v; await syncConfigToFirestore(); showToast("UPI सबके लिए सेव हो गया!", "success");
         };
         document.getElementById("admin-qr-file").onchange = (e) => {
             const file = e.target.files && e.target.files[0];
@@ -911,31 +991,31 @@
             reader.onload = () => {
                 customQrDataUrl = String(reader.result || "");
                 try {
-                    localStorage.setItem("ff_custom_qr", customQrDataUrl);
+                    saveLocalConfigCache();
                 } catch {
                     showToast("QR इमेज बहुत बड़ी है; छोटी इमेज चुनें।", "error");
                     customQrDataUrl = "";
                     return;
                 }
+                await syncConfigToFirestore();
                 syncQrStatusUi();
-                showToast("Custom QR सेव हो गया!", "success");
+                showToast("Custom QR सबके लिए सेव हो गया!", "success");
             };
             reader.readAsDataURL(file);
         };
         document.getElementById("clear-qr-btn").onclick = () => {
             customQrDataUrl = "";
-            localStorage.removeItem("ff_custom_qr");
+            await syncConfigToFirestore();
             syncQrStatusUi();
-            showToast("Auto UPI QR वापस चालू हो गया!", "info");
+            showToast("Auto UPI QR सबके लिए चालू हो गया!", "info");
         };
         document.getElementById("save-uid-lists-btn").onclick = () => {
             const parseList = (val) => val.split(/[\s,]+/).map(s => s.replace(/\D/g, "")).filter(s => s.length >= 7 && s.length <= 12);
             blockedUids = new Set(parseList(document.getElementById("admin-blocked-uids").value));
             verifiedUids = new Set(parseList(document.getElementById("admin-verified-uids").value));
-            localStorage.setItem("ff_blocked_uids", JSON.stringify([...blockedUids]));
-            localStorage.setItem("ff_verified_uids", JSON.stringify([...verifiedUids]));
+            await syncConfigToFirestore();
             validatePlayerDetails(false);
-            showToast("UID lists सेव हो गईं!", "success");
+            showToast("UID lists सबके लिए सेव हो गईं!", "success");
         };
         document.getElementById("save-support-btn").onclick = () => {
             const wa = document.getElementById("admin-wa-num").value.replace(/\D/g, "");
@@ -943,10 +1023,9 @@
             if (wa.length < 10) return showToast("सही WhatsApp नंबर डालें", "error");
             supportWa = wa;
             supportTg = tg || "ffdiscountstore_support";
-            localStorage.setItem("ff_support_wa", supportWa);
-            localStorage.setItem("ff_support_tg", supportTg);
+            await syncConfigToFirestore();
             updateSupportLinks();
-            showToast("Support contacts सेव हो गए!", "success");
+            showToast("Support contacts सबके लिए सेव हो गए!", "success");
         };
         document.getElementById("add-pack-btn").onclick = () => {
             const name = document.getElementById("pack-name").value.trim();
@@ -954,11 +1033,12 @@
             const cat = document.getElementById("pack-cat").value;
             if (!name || !price) return showToast("Name और Price डालें", "error");
             packs.push({ id: "p_" + Date.now(), name, price, mrp: Math.round(price * 1.22), cat, tag: "NEW", glow: "rgba(56,189,248,0.3)" });
-            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            await syncConfigToFirestore();
             document.getElementById("pack-name").value = ""; document.getElementById("pack-price").value = "";
             renderPacks();
             renderAdminPacks();
             renderAdminCodes();
+            showToast("नया Pack सबके लिए जुड़ गया!", "success");
         };
 
         function renderAdminCodes() {
@@ -981,7 +1061,7 @@
                 listEl.querySelectorAll(".del-code").forEach(btn => {
                     btn.onclick = () => {
                         redeemCodes.splice(Number(btn.dataset.del), 1);
-                        localStorage.setItem("ff_redeem_codes", JSON.stringify(redeemCodes));
+                        syncConfigToFirestore();
                         renderAdminCodes();
                     };
                 });
@@ -1001,7 +1081,7 @@
                 }
             });
             if (!added) return showToast("कृपया कम से कम 1 वैध Redeem Code डालें।", "error");
-            localStorage.setItem("ff_redeem_codes", JSON.stringify(redeemCodes));
+            syncConfigToFirestore();
             renderAdminCodes();
             showToast(`${added} Redeem Code स्टॉक में जुड़ गए!`, "success");
         }
@@ -1053,14 +1133,14 @@
             if (idx === -1) return;
             packs[idx] = { ...packs[idx], name, price, mrp, cat, tag };
             if (selectedPack && selectedPack.id === id) selectedPack = packs[idx];
-            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            await syncConfigToFirestore();
             renderBar();
             renderPacks();
             renderAdminPacks();
             renderAdminCodes();
             editPackModal.classList.add("hidden");
             editPackModal.classList.remove("flex");
-            showToast("Pack अपडेट हो गया!", "success");
+            showToast("Pack सबके लिए अपडेट हो गया!", "success");
         };
         document.getElementById("delete-pack-btn").onclick = () => {
             const id = document.getElementById("edit-pack-id").value;
@@ -1070,7 +1150,7 @@
             if (!confirm("Default packs वापस लाएं?")) return;
             packs = [...DEFAULT_PACKS];
             selectedPack = packs[0];
-            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            await syncConfigToFirestore();
             renderBar();
             renderPacks();
             renderAdminPacks();
@@ -1083,7 +1163,7 @@
             if (!confirm(`क्या आप "${target.name}" pack को delete करना चाहते हैं?`)) return;
             packs = packs.filter(x => x.id !== id);
             if (selectedPack && selectedPack.id === id) selectedPack = packs[0];
-            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            await syncConfigToFirestore();
             renderBar();
             renderPacks();
             renderAdminPacks();

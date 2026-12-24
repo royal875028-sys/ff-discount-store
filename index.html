@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bhart FF Store — v21 HD Top-Up Marketplace</title>
+    <title>Bhart FF Store — v23 HD Top-Up Marketplace</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="gaming-font text-2xl font-bold text-white leading-none truncate">FF STORE</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v21 HD</span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v23 HD</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -374,12 +374,17 @@
             { id: "d_520", name: "520 Diamonds", price: 399, mrp: 490, cat: "diamond", tag: "SAVE 19%", glow: "rgba(59, 130, 246, 0.35)" },
             { id: "d_1060", name: "1060 Diamonds", price: 789, mrp: 950, cat: "diamond", tag: "SAVE 17%", glow: "rgba(99, 102, 241, 0.35)" },
             { id: "d_2180", name: "2180 Diamonds", price: 1579, mrp: 1900, cat: "diamond", tag: "SAVE 17%", glow: "rgba(139, 92, 246, 0.35)" },
-            { id: "rc_10", name: "₹10 Google Play Redeem Code", price: 9, mrp: 10, cat: "redeem", tag: "SAVE 10%", glow: "rgba(52, 211, 153, 0.34)" },
-            { id: "rc_29", name: "₹29 Google Play Redeem Code", price: 26, mrp: 29, cat: "redeem", tag: "SAVE 10%", glow: "rgba(52, 211, 153, 0.34)" },
-            { id: "rc_100", name: "₹100 Google Play Redeem Code", price: 88, mrp: 100, cat: "redeem", tag: "SAVE 12%", glow: "rgba(20, 184, 166, 0.34)" },
-            { id: "rc_500", name: "₹500 Google Play Redeem Code", price: 445, mrp: 500, cat: "redeem", tag: "SAVE 11%", glow: "rgba(16, 185, 129, 0.34)" },
-            { id: "rc_1000", name: "₹1000 Google Play Redeem Code", price: 885, mrp: 1000, cat: "redeem", tag: "SAVE 12%", glow: "rgba(5, 150, 105, 0.34)" },
-            { id: "rc_5000", name: "₹5000 Google Play Redeem Code", price: 4399, mrp: 5000, cat: "redeem", tag: "BEST DEAL", glow: "rgba(4, 120, 87, 0.34)" }
+            { id: "rc_10", name: "₹10 Google Play Redeem Code", price: 8, mrp: 10, cat: "redeem", tag: "SAVE 20%", glow: "rgba(52, 211, 153, 0.34)" },
+            { id: "rc_20", name: "₹20 Google Play Redeem Code", price: 16, mrp: 20, cat: "redeem", tag: "SAVE 20%", glow: "rgba(52, 211, 153, 0.34)" },
+            { id: "rc_30", name: "₹30 Google Play Redeem Code", price: 24, mrp: 30, cat: "redeem", tag: "SAVE 20%", glow: "rgba(52, 211, 153, 0.34)" },
+            { id: "rc_50", name: "₹50 Google Play Redeem Code", price: 40, mrp: 50, cat: "redeem", tag: "SAVE 20%", glow: "rgba(16, 185, 129, 0.34)" },
+            { id: "rc_100", name: "₹100 Google Play Redeem Code", price: 80, mrp: 100, cat: "redeem", tag: "SAVE 20%", glow: "rgba(20, 184, 166, 0.34)" },
+            { id: "rc_200", name: "₹200 Google Play Redeem Code", price: 160, mrp: 200, cat: "redeem", tag: "SAVE 20%", glow: "rgba(20, 184, 166, 0.34)" },
+            { id: "rc_300", name: "₹300 Google Play Redeem Code", price: 240, mrp: 300, cat: "redeem", tag: "SAVE 20%", glow: "rgba(16, 185, 129, 0.34)" },
+            { id: "rc_500", name: "₹500 Google Play Redeem Code", price: 399, mrp: 500, cat: "redeem", tag: "SAVE 20%", glow: "rgba(16, 185, 129, 0.34)" },
+            { id: "rc_1000", name: "₹1000 Google Play Redeem Code", price: 799, mrp: 1000, cat: "redeem", tag: "SAVE 20%", glow: "rgba(5, 150, 105, 0.34)" },
+            { id: "rc_2000", name: "₹2000 Google Play Redeem Code", price: 1599, mrp: 2000, cat: "redeem", tag: "SAVE 20%", glow: "rgba(4, 120, 87, 0.34)" },
+            { id: "rc_5000", name: "₹5000 Google Play Redeem Code", price: 3999, mrp: 5000, cat: "redeem", tag: "BEST DEAL", glow: "rgba(4, 120, 87, 0.34)" }
         ];
 
         const clientKey = localStorage.getItem("ff_client_key") || ("ck_" + Math.random().toString(36).slice(2, 12));
@@ -491,19 +496,67 @@
             } catch {}
         }
 
+        const statusText = document.getElementById("cloud-status-text");
+        const statusDot = document.getElementById("status-dot");
+        const errBox = document.getElementById("err-box");
+        let liveCollections = 0;
+
+        function setCloudState(label, mode, detail = "") {
+            if (statusText) statusText.textContent = label;
+            if (statusDot) {
+                statusDot.className =
+                    mode === "ok"
+                        ? "w-2 h-2 rounded-full bg-emerald-400"
+                        : mode === "err"
+                        ? "w-2 h-2 rounded-full bg-rose-500"
+                        : "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+            }
+            if (errBox) {
+                if (detail) {
+                    errBox.textContent = detail;
+                    errBox.classList.remove("hidden");
+                } else {
+                    errBox.classList.add("hidden");
+                }
+            }
+        }
+
+        const cloudTimeout = setTimeout(() => {
+            if (statusText && statusText.textContent === "Connecting Cloud...") {
+                setCloudState("Local / Check Rules", "err", "Firestore response slow/blocked: Rules publish aur AdBlock/VPN check karein.");
+            }
+        }, 8000);
+
         try {
             const app = initializeApp(firebaseConfig);
             db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
 
+            const markLive = () => {
+                clearTimeout(cloudTimeout);
+                liveCollections += 1;
+                setCloudState("Firebase Live", "ok", "");
+            };
+
+            const onSnapErr = (name) => (err) => {
+                clearTimeout(cloudTimeout);
+                console.error(name, err);
+                const code = err?.code || "error";
+                if (liveCollections === 0) {
+                    setCloudState(`Cloud Error (${code})`, "err", `${name}: ${err?.message || code}`);
+                } else {
+                    showToast(`${name} sync error: ${code}`, "error");
+                }
+            };
+
             onSnapshot(collection(db, "orders"), (snap) => {
-                document.getElementById("cloud-status-text").textContent = "Firebase Live";
-                document.getElementById("status-dot").className = "w-2 h-2 rounded-full bg-emerald-400";
+                markLive();
                 allOrders = snap.docs.map(d => ({ id: d.id, status: "pending", ...d.data() }));
                 localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
                 renderOrders();
-            });
+            }, onSnapErr("orders"));
 
             onSnapshot(doc(db, "settings", "store"), (snap) => {
+                markLive();
                 if (snap.exists()) {
                     const data = snap.data() || {};
                     if (data.upiId) {
@@ -520,13 +573,14 @@
                         if (adminPayeeEl && document.activeElement !== adminPayeeEl) adminPayeeEl.value = upiPayeeName;
                     }
                 }
-            });
+            }, onSnapErr("settings"));
 
             onSnapshot(collection(db, "packages"), async (snap) => {
+                markLive();
                 if (snap.empty) {
-                    const seededFlag = localStorage.getItem("ff_packages_seeded_v21");
+                    const seededFlag = localStorage.getItem("ff_packages_seeded_v23");
                     if (!seededFlag) {
-                        localStorage.setItem("ff_packages_seeded_v21", "1");
+                        localStorage.setItem("ff_packages_seeded_v23", "1");
                         await seedDefaultPackagesIfEmpty();
                     }
                     return;
@@ -543,8 +597,12 @@
                 renderBar();
                 renderPacks();
                 renderAdminPacks();
-            });
-        } catch {}
+            }, onSnapErr("packages"));
+        } catch (err) {
+            clearTimeout(cloudTimeout);
+            console.error("Firebase init failed:", err);
+            setCloudState("Cloud Init Failed", "err", err?.message || String(err));
+        }
 
         const uidEl = document.getElementById("uid-input");
         const nameEl = document.getElementById("player-name-input");

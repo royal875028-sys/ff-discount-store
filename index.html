@@ -3,346 +3,285 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FF Discount Store - Free Fire Diamonds & Memberships</title>
+    <title>FF Discount Store</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #060913; color: #f8fafc; }
-        .gaming-font { font-family: 'Rajdhani', sans-serif; }
-        .pack-selected {
-            border-color: #f59e0b !important;
-            background: linear-gradient(145deg, rgba(245,158,11,0.16), rgba(15,23,42,0.96)) !important;
-        }
-    </style>
 </head>
-<body class="min-h-screen pb-28">
-    <header class="sticky top-0 z-40 backdrop-blur-xl bg-slate-950/90 border-b border-slate-800">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-slate-950">
-                    <i class="fa-solid fa-bolt text-lg"></i>
-                </div>
-                <div>
-                    <h1 class="gaming-font text-xl font-bold text-white leading-none">FF Discount Store</h1>
-                    <p id="cloud-status-text" class="text-[11px] text-amber-300 font-semibold mt-0.5">Connecting Cloud...</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" id="orders-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">
-                    Orders (<span id="order-count-badge">0</span>)
-                </button>
-                <button type="button" id="admin-btn" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-amber-400" title="Admin Panel">
-                    <i class="fa-solid fa-lock text-xs"></i>
-                </button>
-            </div>
+<body class="min-h-screen bg-slate-950 text-slate-100 pb-24">
+    <header class="sticky top-0 z-30 bg-slate-950/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div>
+            <h1 class="font-bold text-lg text-white leading-none">FF Discount Store</h1>
+            <p id="cloud-status-text" class="text-xs text-amber-300 mt-0.5">Connecting Cloud...</p>
+        </div>
+        <div class="flex gap-2">
+            <button type="button" id="orders-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">
+                Orders (<span id="order-count-badge">0</span>)
+            </button>
+            <button type="button" id="admin-btn" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">
+                <i class="fa-solid fa-lock"></i>
+            </button>
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
-        <div id="debug-banner" class="hidden rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-2.5 text-xs text-rose-200 font-mono"></div>
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 grid sm:grid-cols-2 gap-2.5">
+            <input id="uid-input" type="tel" maxlength="12" placeholder="Free Fire UID" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono">
+            <input id="player-name-input" type="text" maxlength="24" placeholder="Player Name" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm">
+        </div>
 
-        <section class="rounded-3xl border border-slate-800 bg-slate-900/90 p-5 space-y-3">
-            <h2 class="gaming-font text-xl font-bold text-white">1. Player UID &amp; Name डालें</h2>
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <input id="uid-input" type="tel" maxlength="12" placeholder="Free Fire UID (जैसे: 1849203847)"
-                    class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-sm">
-                <input id="player-name-input" type="text" maxlength="24" placeholder="Player Name (जैसे: SK_Sabir)"
-                    class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
-                <button type="button" id="confirm-uid-btn" class="px-5 py-3 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm">
-                    Confirm
-                </button>
-            </div>
-            <p id="uid-status" class="text-xs text-emerald-400 hidden"></p>
-        </section>
-
-        <section class="rounded-3xl border border-slate-800 bg-slate-900/90 p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="gaming-font text-xl font-bold text-white">2. All Packages</h2>
-                <div class="flex gap-1.5">
-                    <button type="button" data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">All</button>
-                    <button type="button" data-cat="membership" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">Memberships</button>
-                    <button type="button" data-cat="diamond" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">Diamonds</button>
-                </div>
-            </div>
-            <div id="packs-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
-        </section>
+        <div id="packs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
     </main>
 
-    <!-- Bottom Checkout Bar -->
-    <div class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 border-t border-slate-800">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div>
-                <p id="bar-pack-name" class="gaming-font text-lg font-bold text-white">Weekly Lite Membership</p>
-                <p id="bar-price" class="text-xs text-amber-400 font-bold">₹45</p>
-            </div>
-            <button type="button" id="checkout-btn" class="px-6 py-3 rounded-2xl bg-amber-500 text-slate-950 font-extrabold text-sm">
-                Proceed to Pay
-            </button>
+    <div class="fixed bottom-0 inset-x-0 bg-slate-950 border-t border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div>
+            <p id="bar-pack-name" class="text-sm font-bold text-white">Weekly Lite Membership</p>
+            <p id="bar-price" class="text-xs text-amber-400 font-bold">₹45</p>
         </div>
+        <button type="button" id="checkout-btn" class="px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-sm font-extrabold">Proceed to Pay</button>
     </div>
 
-    <!-- UPI Checkout Modal -->
+    <!-- Checkout -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-        <div class="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="gaming-font text-xl font-bold text-white">UPI Checkout</h3>
-                <button type="button" id="close-checkout" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
+            <div class="flex justify-between items-center">
+                <h2 class="font-bold text-base">UPI Pay</h2>
+                <button type="button" id="close-checkout"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p id="co-summary" class="text-xs text-slate-300"></p>
-            <div class="bg-white p-3 rounded-2xl flex flex-col items-center gap-2">
-                <img id="upi-qr-img" src="" alt="UPI QR" class="w-44 h-44 object-contain">
-                <div class="flex items-center gap-2">
-                    <span id="co-upi-id" class="font-mono text-xs font-bold text-slate-900"></span>
-                    <button type="button" id="copy-upi-btn" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-bold">Copy</button>
-                </div>
+            <div class="bg-white p-3 rounded-xl flex flex-col items-center gap-1.5">
+                <img id="upi-qr-img" src="" alt="QR" class="w-36 h-36 object-contain">
+                <span id="co-upi-id" class="text-xs font-mono font-bold text-slate-900"></span>
             </div>
-            <a id="upi-intent-link" href="#" class="block w-full text-center py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs">
-                UPI App में Auto-Fill Amount से खोलें
-            </a>
-            <input id="utr-input" type="tel" maxlength="12" placeholder="12-digit UTR डालें"
-                class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-sm">
-            <button type="button" id="submit-order-btn" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">
-                Submit Order
-            </button>
+            <a id="upi-intent-link" href="#" class="block text-center py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold">UPI App खोलें</a>
+            <input id="utr-input" type="tel" maxlength="12" placeholder="12-digit UTR" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono">
+            <button type="button" id="submit-order-btn" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-sm font-extrabold">Submit Order</button>
         </div>
     </div>
 
-    <!-- Orders Modal (Approve / Reject) -->
+    <!-- Orders -->
     <div id="orders-modal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-        <div class="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl border border-slate-700 bg-slate-900 p-5 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="gaming-font text-xl font-bold text-white">Orders</h3>
-                <button type="button" id="close-orders" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <div class="w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
+            <div class="flex justify-between items-center">
+                <h2 class="font-bold text-base">Orders</h2>
+                <button type="button" id="close-orders"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div id="orders-list" class="space-y-2.5"></div>
-        </div>
-    </div>
-
-    <!-- Admin Panel Modal -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-        <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-500/40 bg-slate-900 p-5 space-y-5">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h3 class="gaming-font text-2xl font-bold text-amber-400">Admin Panel</h3>
-                    <p id="admin-status-line" class="text-xs text-slate-400"></p>
-                </div>
-                <button type="button" id="close-admin" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-
-            <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-3">
-                <h4 class="text-sm font-extrabold text-white">UPI ID &amp; QR Settings</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input id="admin-upi-id" type="text" placeholder="UPI ID (जैसे: yourname@okaxis)"
-                        class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-xs">
-                    <input id="admin-upi-name" type="text" placeholder="Merchant Name"
-                        class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
-                </div>
-                <button type="button" id="save-upi-btn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">
-                    Save UPI Settings
-                </button>
-            </div>
-
-            <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-3">
-                <h4 id="pack-form-title" class="text-sm font-extrabold text-white">नया Pack जोड़ें</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <input id="pack-name-input" type="text" placeholder="Pack Name (जैसे: 2180 Diamonds)"
-                        class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
-                    <input id="pack-price-input" type="number" min="1" placeholder="Price ₹"
-                        class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
-                    <select id="pack-cat-input" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
-                        <option value="membership">membership</option>
-                        <option value="diamond">diamond</option>
-                    </select>
-                </div>
-                <div class="flex gap-2">
-                    <button type="button" id="save-pack-btn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
-                        Save Pack
-                    </button>
-                    <button type="button" id="reset-pack-form-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">
-                        Clear / Reset Defaults
-                    </button>
-                </div>
-            </div>
-
-            <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2.5">
-                <h4 class="text-sm font-extrabold text-white">All Packs (Edit / Delete)</h4>
-                <div id="admin-packs-list" class="space-y-2"></div>
-            </div>
+            <div id="orders-list" class="space-y-2"></div>
         </div>
     </div>
 
     <script type="module">
-        const statusEl = document.getElementById("cloud-status-text");
-        const debugBanner = document.getElementById("debug-banner");
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        function showError(msg) {
-            debugBanner.textContent = msg;
-            debugBanner.classList.remove("hidden");
-        }
-
-        window.addEventListener("error", (e) => showError("JS Error: " + (e.message || "unknown")));
-        window.addEventListener("unhandledrejection", (e) => showError("Promise Error: " + (e.reason?.message || e.reason || "unknown")));
-
-        const DEFAULT_PACKS = [
-            { id: "weekly_lite", name: "Weekly Lite Membership", price: 45, cat: "membership" },
-            { id: "weekly", name: "Weekly Membership", price: 159, cat: "membership" },
-            { id: "monthly", name: "Monthly Membership", price: 799, cat: "membership" },
-            { id: "evo_pass", name: "Evo Access Pass", price: 120, cat: "membership" },
-            { id: "d_100", name: "100 Diamonds", price: 85, cat: "diamond" },
-            { id: "d_310", name: "310 Diamonds", price: 240, cat: "diamond" },
-            { id: "d_520", name: "520 Diamonds", price: 399, cat: "diamond" },
-            { id: "d_1060", name: "1060 Diamonds", price: 790, cat: "diamond" },
-            { id: "d_5600", name: "5600 Diamonds", price: 3950, cat: "diamond" }
-        ];
-
-        const ADMIN_PIN = "Bittu@9918";
-        let isAdminUnlocked = false;
-        let editingPackId = null;
-
-        let packs = JSON.parse(localStorage.getItem("ff_packs_v1") || "null") || [...DEFAULT_PACKS];
-        let upiConfig = JSON.parse(localStorage.getItem("ff_upi_v1") || "null") || {
-            id: "fampay@fam",
-            name: "FF Discount Store"
+        const firebaseConfig = {
+            apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
+            authDomain: "ff-discount-store-59e3b.firebaseapp.com",
+            projectId: "ff-discount-store-59e3b",
+            storageBucket: "ff-discount-store-59e3b.firebasestorage.app",
+            messagingSenderId: "1093181350113",
+            appId: "1:1093181350113:web:4889aa835553aadb7817a0",
+            measurementId: "G-MM7B62RES9"
         };
 
-        let selectedPack = packs[0] || DEFAULT_PACKS[0];
-        let activeCat = "all";
-        let confirmedPlayer = null;
-        let orders = JSON.parse(localStorage.getItem("ff_orders_v1") || "[]");
+        const DEFAULT_PACKS = [
+            { id: "weekly_lite", name: "Weekly Lite Membership", price: 45 },
+            { id: "weekly", name: "Weekly Membership", price: 159 },
+            { id: "monthly", name: "Monthly Membership", price: 799 },
+            { id: "evo_pass", name: "Evo Access Pass", price: 120 },
+            { id: "d_100", name: "100 Diamonds", price: 85 },
+            { id: "d_310", name: "310 Diamonds", price: 240 },
+            { id: "d_520", name: "520 Diamonds", price: 399 },
+            { id: "d_1060", name: "1060 Diamonds", price: 790 },
+            { id: "d_5600", name: "5600 Diamonds", price: 3950 }
+        ];
+
+        let packs = JSON.parse(localStorage.getItem("ff_packs_simple") || "null") || [...DEFAULT_PACKS];
+        let upiId = localStorage.getItem("ff_upi_simple") || "fampay@fam";
+        let selectedPack = packs[0];
+        let orders = JSON.parse(localStorage.getItem("ff_orders_simple") || "[]");
+        let adminUnlocked = false;
+
+        const statusEl = document.getElementById("cloud-status-text");
         const gridEl = document.getElementById("packs-grid");
 
-        function savePacks() {
-            localStorage.setItem("ff_packs_v1", JSON.stringify(packs));
-            if (!packs.some(p => p.id === selectedPack?.id)) {
-                selectedPack = packs[0] || DEFAULT_PACKS[0];
-            }
-            syncBottomBar();
-            renderPacks();
-            renderAdminPacks();
-        }
-
-        function syncBottomBar() {
-            if (!selectedPack) return;
+        function renderBar() {
             document.getElementById("bar-pack-name").textContent = selectedPack.name;
             document.getElementById("bar-price").textContent = `₹${selectedPack.price}`;
         }
 
-        function buildUpiUrl(amount, note = "") {
-            const params = new URLSearchParams({
-                pa: upiConfig.id.trim(),
-                pn: upiConfig.name.trim() || "FF Discount Store",
-                am: String(amount),
-                cu: "INR"
-            });
-            if (note) params.set("tn", note);
-            return `upi://pay?${params.toString()}`;
-        }
-
-        function refreshCheckoutUpi() {
-            const uidText = confirmedPlayer ? `${confirmedPlayer.name} (${confirmedPlayer.uid})` : "UID Pending";
-            document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price} • ${uidText}`;
-            document.getElementById("co-upi-id").textContent = upiConfig.id;
-            const upiUrl = buildUpiUrl(selectedPack.price, selectedPack.name);
-            document.getElementById("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUrl)}`;
-            document.getElementById("upi-intent-link").href = upiUrl;
-        }
-
-        function updateOrderBadge() {
-            document.getElementById("order-count-badge").textContent = String(orders.length);
-        }
-
         function renderPacks() {
-            const list = activeCat === "all" ? packs : packs.filter(p => p.cat === activeCat);
-            gridEl.innerHTML = list.map(pack => {
-                const active = pack.id === selectedPack?.id ? "pack-selected" : "";
-                return `<button type="button" data-pack-id="${pack.id}" class="pack-card ${active} text-left rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-1.5">
-                    <p class="text-[10px] uppercase tracking-wider text-sky-400 font-bold">${pack.cat}</p>
-                    <p class="gaming-font text-lg font-bold text-white leading-tight">${pack.name}</p>
-                    <p class="text-sm font-extrabold text-amber-400">₹${pack.price}</p>
-                </button>`;
-            }).join("");
-
-            gridEl.querySelectorAll("[data-pack-id]").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const found = packs.find(p => p.id === btn.dataset.packId);
-                    if (!found) return;
-                    selectedPack = found;
-                    syncBottomBar();
+            gridEl.innerHTML = packs.map(p => `
+                <button type="button" data-id="${p.id}" class="text-left rounded-2xl p-4 border ${p.id === selectedPack.id ? "border-amber-400 bg-amber-500/10" : "border-slate-800 bg-slate-900"}">
+                    <p class="font-bold text-sm text-white">${p.name}</p>
+                    <p class="text-xs text-amber-400 font-bold mt-1">₹${p.price}</p>
+                </button>
+            `).join("");
+            gridEl.querySelectorAll("[data-id]").forEach(btn => {
+                btn.onclick = () => {
+                    selectedPack = packs.find(x => x.id === btn.dataset.id) || packs[0];
+                    renderBar();
                     renderPacks();
-                });
+                };
             });
         }
 
-        function statusBadge(status) {
-            if (status === "approved") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">APPROVED</span>`;
-            if (status === "rejected") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300">REJECTED</span>`;
-            return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300">PENDING</span>`;
-        }
-
-        let db = null;
-        let fbDoc = null;
-        let fbUpdateDoc = null;
-        let fbAddDoc = null;
-        let fbCollection = null;
-        let fbServerTimestamp = null;
-
-        async function setOrderStatus(order, newStatus) {
-            order.status = newStatus;
-            localStorage.setItem("ff_orders_v1", JSON.stringify(orders));
-            if (db && fbUpdateDoc && order.id && !String(order.id).startsWith("local_")) {
-                try {
-                    await fbUpdateDoc(fbDoc(db, "orders", order.id), {
-                        status: newStatus,
-                        reviewedAt: fbServerTimestamp()
-                    });
-                } catch (err) {
-                    alert("Firestore update failed: " + (err?.message || err));
-                }
-            }
-            renderOrdersModal();
-        }
-
-        function renderOrdersModal() {
+        function renderOrders() {
             const box = document.getElementById("orders-list");
+            document.getElementById("order-count-badge").textContent = String(orders.length);
             if (!orders.length) {
-                box.innerHTML = `<p class="text-xs text-slate-400">अभी कोई ऑर्डर नहीं है।</p>`;
+                box.innerHTML = `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं है।</p>`;
                 return;
             }
-            box.innerHTML = orders.map((o, idx) => `
-                <div class="rounded-2xl border border-slate-800 bg-slate-950 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="space-y-0.5">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-sm text-white">${o.pack} — ₹${o.amount}</span>
-                            ${statusBadge(o.status)}
-                        </div>
-                        <p class="text-xs text-slate-400 font-mono">UID: ${o.uid || "NA"} • ${o.playerName || "Player"} • UTR: ${o.utr}</p>
+            box.innerHTML = orders.map((o, i) => `
+                <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-2">
+                    <div class="text-xs">
+                        <p class="font-bold text-white">${o.pack} — ₹${o.amount} <span class="text-amber-300">[${o.status || "pending"}]</span></p>
+                        <p class="text-slate-400 font-mono">UID: ${o.uid} • UTR: ${o.utr}</p>
                     </div>
-                    ${isAdminUnlocked ? `
-                        <div class="flex gap-2 shrink-0">
-                            <button type="button" data-idx="${idx}" data-act="approved" class="order-act px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Approve</button>
-                            <button type="button" data-idx="${idx}" data-act="rejected" class="order-act px-3 py-1.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Reject</button>
+                    ${adminUnlocked ? `
+                        <div class="flex gap-1.5">
+                            <button type="button" data-i="${i}" data-s="approved" class="act px-2.5 py-1 rounded bg-emerald-500 text-slate-950 text-[11px] font-bold">Approve</button>
+                            <button type="button" data-i="${i}" data-s="rejected" class="act px-2.5 py-1 rounded bg-rose-500 text-white text-[11px] font-bold">Reject</button>
                         </div>
-                    ` : `<span class="text-[11px] text-slate-500">Approve/Reject के लिए Lock (🔒) खोलें</span>`}
+                    ` : ""}
                 </div>
             `).join("");
 
-            box.querySelectorAll(".order-act").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const order = orders[Number(btn.dataset.idx)];
-                    if (order) setOrderStatus(order, btn.dataset.act);
-                });
+            box.querySelectorAll(".act").forEach(btn => {
+                btn.onclick = async () => {
+                    const o = orders[Number(btn.dataset.i)];
+                    if (!o) return;
+                    o.status = btn.dataset.s;
+                    localStorage.setItem("ff_orders_simple", JSON.stringify(orders));
+                    renderOrders();
+                    if (db && o.id && !String(o.id).startsWith("local_")) {
+                        try {
+                            await updateDoc(doc(db, "orders", o.id), { status: o.status });
+                        } catch (e) {
+                            alert("Update error: " + e.message);
+                        }
+                    }
+                };
             });
         }
 
-        function renderAdminPacks() {
-            const box = document.getElementById("admin-packs-list");
-            box.innerHTML = packs.map(p => `
-                <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2">
-                    <div class="text-xs">
-                        <span class="font-bold text-white">${p.name}</span>
-                        <span class="text-amber-400 font-bold ml-1.5">₹${p.price}</span>
-                        <span class="text-slate-400 ml-1.5">(${p.cat})</span>
-                    </div>
-                    <div class="flex gap-1.5">
-             
+        let db = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            const t = setTimeout(() => {
+                if (statusEl.textContent === "Connecting Cloud...") statusEl.textContent = "Local Fallback";
+            }, 6000);
+
+            onSnapshot(collection(db, "orders"), (snap) => {
+                clearTimeout(t);
+                statusEl.textContent = "Firebase Live";
+                orders = snap.docs.map(d => ({ id: d.id, status: "pending", ...d.data() }));
+                localStorage.setItem("ff_orders_simple", JSON.stringify(orders));
+                renderOrders();
+            }, () => {
+                clearTimeout(t);
+                statusEl.textContent = "Local Fallback";
+            });
+        } catch {
+            statusEl.textContent = "Local Fallback";
+        }
+
+        const coModal = document.getElementById("checkout-modal");
+        document.getElementById("checkout-btn").onclick = () => {
+            const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=FF%20Discount%20Store&am=${selectedPack.price}&cu=INR`;
+            document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price}`;
+            document.getElementById("co-upi-id").textContent = upiId;
+            document.getElementById("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+            document.getElementById("upi-intent-link").href = upiUrl;
+            coModal.classList.remove("hidden");
+            coModal.classList.add("flex");
+        };
+        document.getElementById("close-checkout").onclick = () => {
+            coModal.classList.add("hidden");
+            coModal.classList.remove("flex");
+        };
+
+        document.getElementById("submit-order-btn").onclick = async () => {
+            const utr = document.getElementById("utr-input").value.trim();
+            if (utr.length < 6) return alert("सही UTR डालें");
+            const rec = {
+                pack: selectedPack.name,
+                amount: selectedPack.price,
+                uid: document.getElementById("uid-input").value.trim() || "NA",
+                playerName: document.getElementById("player-name-input").value.trim() || "Player",
+                utr,
+                status: "pending",
+                createdAt: Date.now()
+            };
+            let id = "local_" + Date.now();
+            if (db) {
+                try {
+                    const ref = await addDoc(collection(db, "orders"), { ...rec, ts: serverTimestamp() });
+                    id = ref.id;
+                } catch {}
+            }
+            orders.unshift({ id, ...rec });
+            localStorage.setItem("ff_orders_simple", JSON.stringify(orders));
+            renderOrders();
+            document.getElementById("utr-input").value = "";
+            coModal.classList.add("hidden");
+            coModal.classList.remove("flex");
+            alert("ऑर्डर सेव हो गया!");
+        };
+
+        const ordModal = document.getElementById("orders-modal");
+        document.getElementById("orders-btn").onclick = () => {
+            renderOrders();
+            ordModal.classList.remove("hidden");
+            ordModal.classList.add("flex");
+        };
+        document.getElementById("close-orders").onclick = () => {
+            ordModal.classList.add("hidden");
+            ordModal.classList.remove("flex");
+        };
+
+        document.getElementById("admin-btn").onclick = () => {
+            const pin = prompt("Admin PIN:");
+            if (pin !== "Bittu@9918") return pin !== null && alert("गलत PIN");
+            adminUnlocked = true;
+            const choice = prompt("1 = UPI ID बदलें\n2 = Pack Price बदलें\n3 = नया Pack जोड़ें\n(या Cancel करके Orders खोलें)");
+            if (choice === "1") {
+                const nextUpi = prompt("नई UPI ID:", upiId);
+                if (nextUpi && nextUpi.includes("@")) {
+                    upiId = nextUpi.trim();
+                    localStorage.setItem("ff_upi_simple", upiId);
+                    alert("UPI ID सेव हो गई!");
+                }
+            } else if (choice === "2") {
+                const list = packs.map((p, i) => `${i + 1}. ${p.name} (₹${p.price})`).join("\n");
+                const idx = Number(prompt("किस pack का price बदलना है?\n" + list)) - 1;
+                if (packs[idx]) {
+                    const price = Number(prompt("नया price:", packs[idx].price));
+                    if (price > 0) {
+                        packs[idx].price = price;
+                        localStorage.setItem("ff_packs_simple", JSON.stringify(packs));
+                        renderPacks();
+                        renderBar();
+                    }
+                }
+            } else if (choice === "3") {
+                const name = prompt("Pack का नाम:");
+                const price = Number(prompt("Price ₹:"));
+                if (name && price > 0) {
+                    packs.push({ id: "p_" + Date.now(), name: name.trim(), price });
+                    localStorage.setItem("ff_packs_simple", JSON.stringify(packs));
+                    renderPacks();
+                }
+            }
+            renderOrders();
+            ordModal.classList.remove("hidden");
+            ordModal.classList.add("flex");
+        };
+
+        renderBar();
+        renderPacks();
+        renderOrders();
+    </script>
+</body>
+</html>

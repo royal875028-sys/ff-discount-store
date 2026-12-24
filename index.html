@@ -134,7 +134,7 @@
             </div>
         </section>
 
-        <section class="glass rounded-3xl p-4 sm:p-5 grid sm:grid-cols-2 gap-3">
+        <section id="player-details-section" class="glass rounded-3xl p-4 sm:p-5 grid sm:grid-cols-2 gap-3 transition-opacity">
             <div class="space-y-1">
                 <div class="relative">
                     <i class="fa-solid fa-id-card text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
@@ -429,6 +429,7 @@
             document.getElementById("bar-price").textContent = `₹${p.price}`;
             document.getElementById("bar-mrp").textContent = `₹${p.mrp || Math.round(p.price * 1.22)}`;
             document.getElementById("bar-art").innerHTML = packSvg(p);
+            syncPlayerInputsState();
         }
 
         function renderPacks() {
@@ -462,7 +463,7 @@
             document.getElementById("kpi-pending").textContent = String(allOrders.filter(o => (o.status || "pending") === "pending").length);
             document.getElementById("kpi-revenue").textContent = `₹${allOrders.filter(o => o.status === "approved").reduce((s, o) => s + Number(o.amount || 0), 0)}`;
             document.getElementById("orders-list").innerHTML = mine.length
-                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span><p class="text-slate-400 font-mono">UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")} • UTR: ${escHtml(o.utr)}</p></div>`).join("")
+                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span><p class="text-slate-400 font-mono">${o.uid === "REDEEM_CODE" ? "Type: Redeem Code (No UID)" : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p></div>`).join("")
                 : `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं मिला।</p>`;
             document.getElementById("admin-orders-list").innerHTML = allOrders.length
                 ? allOrders.map((o, i) => {
@@ -472,7 +473,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <div>
                                 <b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span>
-                                <p class="text-slate-400 font-mono">UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")} • UTR: ${escHtml(o.utr)}</p>
+                                <p class="text-slate-400 font-mono">${o.uid === "REDEEM_CODE" ? "Type: Redeem Code (No UID)" : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p>
                             </div>
                             <div class="flex gap-1.5 shrink-0">
                                 <button type="button" data-i="${i}" data-s="approved" class="act px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve</button>
@@ -661,6 +662,36 @@
         uidEl.addEventListener("input", () => { uidErr.classList.add("hidden"); uidEl.classList.remove("shake"); });
         nameEl.addEventListener("input", () => { nameErr.classList.add("hidden"); nameEl.classList.remove("shake"); });
 
+        function requiresPlayerDetails(pack = selectedPack) {
+            return Boolean(pack && pack.cat !== "redeem");
+        }
+        function syncPlayerInputsState() {
+            const needed = requiresPlayerDetails();
+            const sec = document.getElementById("player-details-section");
+            const uidInput = document.getElementById("uid-input");
+            const nameInput = document.getElementById("player-name-input");
+            const uidErrEl = document.getElementById("uid-error");
+            const nameErrEl = document.getElementById("player-name-error");
+            if (sec) {
+                sec.classList.toggle("opacity-65", !needed);
+            }
+            if (uidInput) {
+                uidInput.placeholder = needed
+                    ? "Free Fire UID (7–12 अंक) *"
+                    : "Free Fire UID (Redeem Code के लिए ज़रूरी नहीं)";
+            }
+            if (nameInput) {
+                nameInput.placeholder = needed
+                    ? "In-Game Player Name *"
+                    : "In-Game Player Name (Redeem Code के लिए ज़रूरी नहीं)";
+            }
+            if (!needed) {
+                uidErrEl?.classList.add("hidden");
+                nameErrEl?.classList.add("hidden");
+                uidInput?.classList.remove("shake");
+                nameInput?.classList.remove("shake");
+            }
+        }
         function validatePlayerDetails() {
             const uid = (uidEl.value || "").replace(/\D/g, "").trim();
             const name = (nameEl.value || "").trim();
@@ -669,6 +700,10 @@
             nameErr.classList.add("hidden");
             uidEl.classList.remove("shake");
             nameEl.classList.remove("shake");
+
+            if (!requiresPlayerDetails()) {
+                return { uid: uid || "REDEEM_CODE", name: name || "Redeem User" };
+            }
 
             if (!/^\d{7,12}$/.test(uid)) {
                 triggerShake(uidEl, uidErr, "पहले सही 7–12 अंकों का Free Fire UID डालें");
@@ -705,7 +740,9 @@
             const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiPayeeName)}&am=${encodeURIComponent(String(selectedPack.price))}&cu=INR`;
             const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUrl)}`;
             document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price}`;
-            document.getElementById("co-player").textContent = `UID: ${details.uid} • Name: ${details.name}`;
+            document.getElementById("co-player").textContent = requiresPlayerDetails()
+                ? `UID: ${details.uid} • Name: ${details.name}`
+                : "Redeem Code Order • UID / In-Game Name ज़रूरी नहीं";
             document.getElementById("co-upi-id").textContent = upiId;
             document.getElementById("upi-intent-link").href = upiUrl;
             const qrEl = document.getElementById("co-qr-img"); qrEl.style.display = ""; qrEl.src = qrApiUrl;

@@ -307,6 +307,13 @@
                     </select>
                 </div>
                 <button type="button" id="add-pack-btn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Add Pack</button>
+                <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[11px] font-bold text-slate-300">Manage Existing Packs</p>
+                        <button type="button" id="reset-packs-btn" class="text-[10px] text-amber-300 hover:underline">Reset Default Packs</button>
+                    </div>
+                    <div id="admin-packs-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+                </div>
             </div>
             <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
@@ -325,6 +332,49 @@
                 <div id="admin-codes-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
             </div>
             <div id="admin-orders-list" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Edit Pack Modal -->
+    <div id="edit-pack-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
+        <div class="glass w-full max-w-md rounded-3xl p-5 space-y-3.5">
+            <div class="flex justify-between items-center">
+                <h3 class="gaming-font text-xl font-bold text-amber-400">Edit Package</h3>
+                <button type="button" id="close-edit-pack" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="edit-pack-id" type="hidden">
+            <div class="space-y-2">
+                <label class="block text-[11px] text-slate-400 font-semibold">Pack Name</label>
+                <input id="edit-pack-name" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none focus:border-amber-400">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="space-y-1">
+                    <label class="block text-[11px] text-slate-400 font-semibold">Price (₹)</label>
+                    <input id="edit-pack-price" type="number" min="1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none focus:border-amber-400">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-[11px] text-slate-400 font-semibold">MRP (₹)</label>
+                    <input id="edit-pack-mrp" type="number" min="1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none focus:border-amber-400">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div class="space-y-1">
+                    <label class="block text-[11px] text-slate-400 font-semibold">Category</label>
+                    <select id="edit-pack-cat" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none focus:border-amber-400">
+                        <option value="membership">membership</option>
+                        <option value="diamond">diamond</option>
+                        <option value="redeem">redeem</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-[11px] text-slate-400 font-semibold">Badge Tag</label>
+                    <input id="edit-pack-tag" type="text" maxlength="12" placeholder="HOT / SAVE" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs uppercase outline-none focus:border-amber-400">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button type="button" id="save-edit-pack-btn" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Save Changes</button>
+                <button type="button" id="delete-pack-btn" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 text-xs font-bold">Delete</button>
+            </div>
         </div>
     </div>
 
@@ -680,6 +730,7 @@
             document.getElementById("admin-wa-num").value = supportWa;
             document.getElementById("admin-tg-user").value = supportTg;
             renderOrders();
+            renderAdminPacks();
             renderAdminCodes();
             admModal.classList.remove("hidden"); admModal.classList.add("flex");
         };
@@ -735,6 +786,8 @@
             localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
             document.getElementById("pack-name").value = ""; document.getElementById("pack-price").value = "";
             renderPacks();
+            renderAdminPacks();
+            renderAdminCodes();
         };
 
         function renderAdminCodes() {
@@ -800,9 +853,105 @@
             }
         };
 
+        const editPackModal = document.getElementById("edit-pack-modal");
+        function openEditPackModal(packId) {
+            const p = packs.find(x => x.id === packId);
+            if (!p) return;
+            document.getElementById("edit-pack-id").value = p.id;
+            document.getElementById("edit-pack-name").value = p.name;
+            document.getElementById("edit-pack-price").value = p.price;
+            document.getElementById("edit-pack-mrp").value = p.mrp || Math.round(p.price * 1.22);
+            document.getElementById("edit-pack-cat").value = p.cat || "diamond";
+            document.getElementById("edit-pack-tag").value = p.tag || "";
+            editPackModal.classList.remove("hidden");
+            editPackModal.classList.add("flex");
+        }
+        document.getElementById("close-edit-pack").onclick = () => {
+            editPackModal.classList.add("hidden");
+            editPackModal.classList.remove("flex");
+        };
+        document.getElementById("save-edit-pack-btn").onclick = () => {
+            const id = document.getElementById("edit-pack-id").value;
+            const name = document.getElementById("edit-pack-name").value.trim();
+            const price = Number(document.getElementById("edit-pack-price").value);
+            const mrp = Number(document.getElementById("edit-pack-mrp").value) || Math.round(price * 1.22);
+            const cat = document.getElementById("edit-pack-cat").value;
+            const tag = (document.getElementById("edit-pack-tag").value.trim() || cat).toUpperCase();
+            if (!name || !price) return alert("Name और Price डालें");
+            const idx = packs.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            packs[idx] = { ...packs[idx], name, price, mrp, cat, tag };
+            if (selectedPack && selectedPack.id === id) selectedPack = packs[idx];
+            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            renderBar();
+            renderPacks();
+            renderAdminPacks();
+            renderAdminCodes();
+            editPackModal.classList.add("hidden");
+            editPackModal.classList.remove("flex");
+            alert("Pack अपडेट हो गया!");
+        };
+        document.getElementById("delete-pack-btn").onclick = () => {
+            const id = document.getElementById("edit-pack-id").value;
+            deletePackById(id);
+        };
+        document.getElementById("reset-packs-btn").onclick = () => {
+            if (!confirm("Default packs वापस लाएं?")) return;
+            packs = [...DEFAULT_PACKS];
+            selectedPack = packs[0];
+            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            renderBar();
+            renderPacks();
+            renderAdminPacks();
+            renderAdminCodes();
+        };
+        function deletePackById(id) {
+            if (packs.length <= 1) return alert("कम से कम 1 pack रहना ज़रूरी है");
+            const target = packs.find(x => x.id === id);
+            if (!target) return;
+            if (!confirm(`क्या आप "${target.name}" pack को delete करना चाहते हैं?`)) return;
+            packs = packs.filter(x => x.id !== id);
+            if (selectedPack && selectedPack.id === id) selectedPack = packs[0];
+            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            renderBar();
+            renderPacks();
+            renderAdminPacks();
+            renderAdminCodes();
+            editPackModal.classList.add("hidden");
+            editPackModal.classList.remove("flex");
+        }
+        function renderAdminPacks() {
+            const el = document.getElementById("admin-packs-list");
+            if (!el) return;
+            el.innerHTML = packs.map(p => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+                    <div class="min-w-0">
+                        <span class="font-bold text-white truncate">${p.name}</span>
+                        <span class="text-amber-400 font-mono ml-1.5">₹${p.price}</span>
+                        <span class="text-[10px] text-slate-400 ml-1">[${p.cat}]</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-edit-pack="${p.id}" class="edit-pack-btn px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-300 font-bold text-[11px]">
+                            <i class="fa-solid fa-pen mr-1"></i>Edit
+                        </button>
+                        <button type="button" data-del-pack="${p.id}" class="del-pack-btn px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 font-bold text-[11px]">
+                            <i class="fa-solid fa-trash mr-1"></i>Delete
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+            el.querySelectorAll(".edit-pack-btn").forEach(btn => {
+                btn.onclick = () => openEditPackModal(btn.dataset.editPack);
+            });
+            el.querySelectorAll(".del-pack-btn").forEach(btn => {
+                btn.onclick = () => deletePackById(btn.dataset.delPack);
+            });
+        }
+
         renderBar();
         renderPacks();
         renderOrders();
+        renderAdminPacks();
         renderAdminCodes();
     </script>
 </body>

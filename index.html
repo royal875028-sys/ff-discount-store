@@ -148,7 +148,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeFirestore, getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
@@ -229,8 +229,12 @@
 
         try {
             const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
-            const t = setTimeout(() => { if (statusEl.textContent === "Connecting Cloud...") statusEl.textContent = "Local Fallback"; }, 6000);
+            try {
+                db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+            } catch {
+                db = getFirestore(app);
+            }
+            const t = setTimeout(() => { if (statusEl.textContent === "Connecting Cloud...") statusEl.textContent = "Local Fallback"; }, 8000);
             onSnapshot(collection(db, "orders"), (snap) => {
                 clearTimeout(t);
                 errBox.classList.add("hidden");
@@ -289,5 +293,4 @@
         document.getElementById("close-orders").onclick = () => { ordModal.classList.add("hidden"); ordModal.classList.remove("flex"); };
 
         const admModal = document.getElementById("admin-modal");
-        document.getElementById("admin-btn").onclick = () => {
-            if (!adminUnlocked) { const pin = prompt("Admin PIN:"); if (pin !== "Bittu@9918") return pin !== null && alert("गलत PIN"); adminUnlocked = true; }
+        document.getElementById

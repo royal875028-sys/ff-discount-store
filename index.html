@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bhart FF Store — v16 HD Top-Up Marketplace</title>
+    <title>Bhart FF Store — v21 HD Top-Up Marketplace</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="gaming-font text-2xl font-bold text-white leading-none truncate">FF STORE</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v16 HD</span>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">v21 HD</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -296,11 +296,43 @@
                 <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3"><p class="text-[11px] text-emerald-300">Approved</p><p id="kpi-revenue" class="text-xl font-black text-emerald-400">₹0</p></div>
             </div>
             <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
-                <p class="text-xs font-bold text-white">UPI ID Settings</p>
-                <div class="flex gap-2">
-                    <input id="admin-upi-id" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
-                    <button type="button" id="save-upi-btn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save</button>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-white">UPI &amp; Store Settings (Cloud Sync)</p>
+                    <span class="text-[10px] text-emerald-300 font-semibold">Live for all users</span>
                 </div>
+                <div class="grid sm:grid-cols-3 gap-2">
+                    <input id="admin-upi-id" type="text" placeholder="UPI ID (e.g. 8750049656)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono outline-none focus:border-amber-400">
+                    <input id="admin-payee-name" type="text" placeholder="Payee Name (e.g. Bhart)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none focus:border-amber-400">
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" id="save-upi-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">Save &amp; Sync UPI</button>
+                </div>
+            </div>
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-bold text-white">Package Manager (Add / Edit / Delete)</p>
+                        <p class="text-[11px] text-slate-400">नया package जोड़ें, पुराने को edit करें या delete करें</p>
+                    </div>
+                    <button type="button" id="reset-packs-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">Reset Default</button>
+                </div>
+                <form id="pack-form" class="grid sm:grid-cols-6 gap-2 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+                    <input id="pkg-id" type="hidden">
+                    <input id="pkg-name" type="text" placeholder="Package Name *" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none focus:border-amber-400">
+                    <input id="pkg-price" type="number" min="1" placeholder="Price (₹) *" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono outline-none focus:border-amber-400">
+                    <input id="pkg-mrp" type="number" min="1" placeholder="MRP (₹)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono outline-none focus:border-amber-400">
+                    <select id="pkg-cat" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none focus:border-amber-400">
+                        <option value="membership">Membership</option>
+                        <option value="diamond">Diamond</option>
+                        <option value="redeem">Redeem Code</option>
+                    </select>
+                    <input id="pkg-tag" type="text" maxlength="14" placeholder="Tag (HOT)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none focus:border-amber-400">
+                    <div class="sm:col-span-6 flex items-center gap-2">
+                        <button type="submit" id="pkg-submit-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Add Package</button>
+                        <button type="button" id="pkg-cancel-btn" class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Cancel Edit</button>
+                    </div>
+                </form>
+                <div id="admin-packs-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
             </div>
             <div id="admin-orders-list" class="space-y-2"></div>
         </div>
@@ -321,7 +353,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { initializeFirestore, collection, addDoc, doc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeFirestore, collection, addDoc, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
@@ -355,7 +387,7 @@
 
         let packs = JSON.parse(localStorage.getItem("ff_packs_pro") || "null") || [...DEFAULT_PACKS];
         let upiId = localStorage.getItem("ff_upi_clean") || "8750049656";
-        let upiPayeeName = "Bhart";
+        let upiPayeeName = localStorage.getItem("ff_upi_payee") || "Bhart";
         let selectedPack = packs[0];
         let activeCat = "all", sortMode = "default", searchQuery = "";
         let allOrders = JSON.parse(localStorage.getItem("ff_orders_clean") || "[]");
@@ -450,15 +482,67 @@
             });
         }
 
+        async function seedDefaultPackagesIfEmpty() {
+            if (!db) return;
+            try {
+                for (const p of DEFAULT_PACKS) {
+                    await setDoc(doc(db, "packages", p.id), p, { merge: true });
+                }
+            } catch {}
+        }
+
         try {
             const app = initializeApp(firebaseConfig);
             db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+
             onSnapshot(collection(db, "orders"), (snap) => {
                 document.getElementById("cloud-status-text").textContent = "Firebase Live";
                 document.getElementById("status-dot").className = "w-2 h-2 rounded-full bg-emerald-400";
                 allOrders = snap.docs.map(d => ({ id: d.id, status: "pending", ...d.data() }));
                 localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
                 renderOrders();
+            });
+
+            onSnapshot(doc(db, "settings", "store"), (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data() || {};
+                    if (data.upiId) {
+                        upiId = String(data.upiId).trim();
+                        localStorage.setItem("ff_upi_clean", upiId);
+                        document.getElementById("co-upi-id").textContent = upiId;
+                        const adminUpiEl = document.getElementById("admin-upi-id");
+                        if (adminUpiEl && document.activeElement !== adminUpiEl) adminUpiEl.value = upiId;
+                    }
+                    if (data.payeeName) {
+                        upiPayeeName = String(data.payeeName).trim();
+                        localStorage.setItem("ff_upi_payee", upiPayeeName);
+                        const adminPayeeEl = document.getElementById("admin-payee-name");
+                        if (adminPayeeEl && document.activeElement !== adminPayeeEl) adminPayeeEl.value = upiPayeeName;
+                    }
+                }
+            });
+
+            onSnapshot(collection(db, "packages"), async (snap) => {
+                if (snap.empty) {
+                    const seededFlag = localStorage.getItem("ff_packages_seeded_v21");
+                    if (!seededFlag) {
+                        localStorage.setItem("ff_packages_seeded_v21", "1");
+                        await seedDefaultPackagesIfEmpty();
+                    }
+                    return;
+                }
+                const cloudPacks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                cloudPacks.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+                packs = cloudPacks;
+                localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+                if (!packs.some(p => p.id === selectedPack.id)) {
+                    selectedPack = packs[0];
+                } else {
+                    selectedPack = packs.find(p => p.id === selectedPack.id) || packs[0];
+                }
+                renderBar();
+                renderPacks();
+                renderAdminPacks();
             });
         } catch {}
 
@@ -481,23 +565,59 @@
         uidEl.addEventListener("input", () => { uidErr.classList.add("hidden"); uidEl.classList.remove("shake"); });
         nameEl.addEventListener("input", () => { nameErr.classList.add("hidden"); nameEl.classList.remove("shake"); });
 
-        document.getElementById("checkout-btn").onclick = () => {
-            const uid = uidEl.value.trim();
-            const name = nameEl.value.trim();
-            if (!/^\d{7,12}$/.test(uid)) return triggerShake(uidEl, uidErr, "सही 7–12 अंकों का Free Fire UID डालें");
-            if (name.length < 2) return triggerShake(nameEl, nameErr, "कृपया अपना In-Game Player Name डालें");
+        function validatePlayerDetails() {
+            const uid = (uidEl.value || "").replace(/\D/g, "").trim();
+            const name = (nameEl.value || "").trim();
+            uidEl.value = uid;
+            uidErr.classList.add("hidden");
+            nameErr.classList.add("hidden");
+            uidEl.classList.remove("shake");
+            nameEl.classList.remove("shake");
+
+            if (!/^\d{7,12}$/.test(uid)) {
+                triggerShake(uidEl, uidErr, "पहले सही 7–12 अंकों का Free Fire UID डालें");
+                return null;
+            }
+            if (name.length < 2) {
+                triggerShake(nameEl, nameErr, "पहले अपना In-Game Player Name डालें (कम से कम 2 अक्षर)");
+                return null;
+            }
+            return { uid, name };
+        }
+
+        function closeCheckoutModal() {
+            coModal.classList.add("hidden");
+            coModal.classList.remove("flex");
+            const qrImg = document.getElementById("co-qr-img");
+            if (qrImg) qrImg.removeAttribute("src");
+            document.getElementById("upi-intent-link").removeAttribute("href");
+        }
+
+        closeCheckoutModal();
+
+        document.getElementById("checkout-btn").addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const details = validatePlayerDetails();
+            if (!details) {
+                closeCheckoutModal();
+                document.getElementById("uid-input").scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+            }
 
             const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiPayeeName)}&am=${encodeURIComponent(String(selectedPack.price))}&cu=INR`;
             const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUrl)}`;
             document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price}`;
-            document.getElementById("co-player").textContent = `UID: ${uid} • Name: ${name}`;
+            document.getElementById("co-player").textContent = `UID: ${details.uid} • Name: ${details.name}`;
             document.getElementById("co-upi-id").textContent = upiId;
             document.getElementById("upi-intent-link").href = upiUrl;
             document.getElementById("co-qr-img").src = qrApiUrl;
             document.getElementById("co-qr-caption").textContent = `स्कैन करते ही ₹${selectedPack.price} अपने आप भर जाएगा (Direct to ${upiId})`;
-            coModal.classList.remove("hidden"); coModal.classList.add("flex");
-        };
-        document.getElementById("close-checkout").onclick = () => { coModal.classList.add("hidden"); coModal.classList.remove("flex"); };
+            coModal.classList.remove("hidden");
+            coModal.classList.add("flex");
+        }, true);
+
+        document.getElementById("close-checkout").onclick = closeCheckoutModal;
 
         document.getElementById("copy-upi-btn").onclick = async () => {
             try {
@@ -585,15 +705,169 @@
             adminUnlocked = true;
             pinModal.classList.add("hidden"); pinModal.classList.remove("flex");
             document.getElementById("admin-upi-id").value = upiId;
+            document.getElementById("admin-payee-name").value = upiPayeeName;
             renderOrders();
+            renderAdminPacks();
             admModal.classList.remove("hidden"); admModal.classList.add("flex");
         };
         document.getElementById("close-admin").onclick = () => { admModal.classList.add("hidden"); admModal.classList.remove("flex"); };
-        document.getElementById("save-upi-btn").onclick = () => {
+        document.getElementById("save-upi-btn").onclick = async () => {
             const v = document.getElementById("admin-upi-id").value.trim();
+            const pName = (document.getElementById("admin-payee-name").value || "").trim() || "Bhart";
             if (!v) return showToast("सही UPI ID डालें", "error");
-            upiId = v; localStorage.setItem("ff_upi_clean", upiId);
-            showToast("UPI सेव हो गया!", "success");
+            upiId = v;
+            upiPayeeName = pName;
+            localStorage.setItem("ff_upi_clean", upiId);
+            localStorage.setItem("ff_upi_payee", upiPayeeName);
+            document.getElementById("co-upi-id").textContent = upiId;
+            if (db) {
+                try {
+                    await setDoc(doc(db, "settings", "store"), { upiId, payeeName: upiPayeeName, updatedAt: serverTimestamp() }, { merge: true });
+                    showToast("UPI सब users के लिए live sync हो गया!", "success");
+                    return;
+                } catch {}
+            }
+            showToast("UPI local में सेव हुआ (Cloud check करें)", "info");
+        };
+
+        const CAT_GLOW = {
+            membership: "rgba(251, 191, 36, 0.34)",
+            diamond: "rgba(56, 189, 248, 0.34)",
+            redeem: "rgba(52, 211, 153, 0.34)"
+        };
+
+        function savePacks() {
+            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
+            if (!packs.some(p => p.id === selectedPack.id)) {
+                selectedPack = packs[0] || { id: "custom_default", name: "Custom Pack", price: 50, mrp: 60, cat: "diamond", tag: "NEW", glow: CAT_GLOW.diamond };
+            } else {
+                selectedPack = packs.find(p => p.id === selectedPack.id);
+            }
+            renderBar();
+            renderPacks();
+            renderAdminPacks();
+        }
+
+        function resetPkgForm() {
+            document.getElementById("pkg-id").value = "";
+            document.getElementById("pkg-name").value = "";
+            document.getElementById("pkg-price").value = "";
+            document.getElementById("pkg-mrp").value = "";
+            document.getElementById("pkg-cat").value = "membership";
+            document.getElementById("pkg-tag").value = "";
+            document.getElementById("pkg-submit-btn").textContent = "Add Package";
+            document.getElementById("pkg-cancel-btn").classList.add("hidden");
+        }
+
+        function renderAdminPacks() {
+            const box = document.getElementById("admin-packs-list");
+            if (!box) return;
+            box.innerHTML = packs.length
+                ? packs.map(p => `
+                    <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-white truncate">${p.name} <span class="text-[10px] text-amber-300 font-normal">[${p.cat}]</span></p>
+                            <p class="text-slate-400 font-mono">₹${p.price} <span class="line-through">₹${p.mrp || ""}</span> • Tag: ${p.tag || "-"}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-edit="${p.id}" class="pkg-edit px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold">Edit</button>
+                            <button type="button" data-del="${p.id}" class="pkg-del px-2.5 py-1 rounded bg-rose-500 text-white font-bold">Delete</button>
+                        </div>
+                    </div>
+                `).join("")
+                : `<p class="text-xs text-slate-400">कोई package नहीं है। ऊपर से नया package जोड़ें।</p>`;
+
+            box.querySelectorAll(".pkg-edit").forEach(btn => {
+                btn.onclick = () => {
+                    const p = packs.find(x => x.id === btn.dataset.edit);
+                    if (!p) return;
+                    document.getElementById("pkg-id").value = p.id;
+                    document.getElementById("pkg-name").value = p.name;
+                    document.getElementById("pkg-price").value = p.price;
+                    document.getElementById("pkg-mrp").value = p.mrp || "";
+                    document.getElementById("pkg-cat").value = p.cat || "diamond";
+                    document.getElementById("pkg-tag").value = p.tag || "";
+                    document.getElementById("pkg-submit-btn").textContent = "Update Package";
+                    document.getElementById("pkg-cancel-btn").classList.remove("hidden");
+                };
+            });
+
+            box.querySelectorAll(".pkg-del").forEach(btn => {
+                btn.onclick = async () => {
+                    if (packs.length <= 1) return showToast("कम से कम 1 package रहना ज़रूरी है", "error");
+                    const delId = btn.dataset.del;
+                    packs = packs.filter(x => x.id !== delId);
+                    savePacks();
+                    if (db) {
+                        try { await deleteDoc(doc(db, "packages", delId)); } catch {}
+                    }
+                    showToast("Package delete हो गया (live sync)!", "success");
+                };
+            });
+        }
+
+        document.getElementById("pkg-cancel-btn").onclick = resetPkgForm;
+        document.getElementById("reset-packs-btn").onclick = async () => {
+            packs = DEFAULT_PACKS.map((p, idx) => ({ ...p, order: idx }));
+            resetPkgForm();
+            savePacks();
+            if (db) {
+                try {
+                    for (const p of packs) {
+                        await setDoc(doc(db, "packages", p.id), p, { merge: true });
+                    }
+                } catch {}
+            }
+            showToast("Default packages restore और sync हो गए!", "info");
+        };
+
+        document.getElementById("pack-form").onsubmit = (e) => {
+            e.preventDefault();
+            const editId = document.getElementById("pkg-id").value.trim();
+            const name = document.getElementById("pkg-name").value.trim();
+            const price = Number(document.getElementById("pkg-price").value);
+            const mrpRaw = Number(document.getElementById("pkg-mrp").value);
+            const cat = document.getElementById("pkg-cat").value;
+            const tag = document.getElementById("pkg-tag").value.trim() || (cat === "membership" ? "HOT" : "SAVE");
+
+            if (!name || !Number.isFinite(price) || price <= 0) {
+                return showToast("Package Name और सही Price डालें", "error");
+            }
+            const mrp = mrpRaw > price ? mrpRaw : Math.round(price * 1.2);
+
+            if (editId) {
+                let updatedPack = null;
+                packs = packs.map(p => {
+                    if (p.id === editId) {
+                        updatedPack = { ...p, name, price, mrp, cat, tag, glow: CAT_GLOW[cat] || p.glow };
+                        return updatedPack;
+                    }
+                    return p;
+                });
+                if (db && updatedPack) {
+                    try { await setDoc(doc(db, "packages", editId), updatedPack, { merge: true }); } catch {}
+                }
+                showToast("Package update और live sync हो गया!", "success");
+            } else {
+                const newPack = {
+                    id: "pkg_" + Date.now(),
+                    name,
+                    price,
+                    mrp,
+                    cat,
+                    tag,
+                    order: 0,
+                    glow: CAT_GLOW[cat] || CAT_GLOW.diamond
+                };
+                packs.unshift(newPack);
+                selectedPack = newPack;
+                if (db) {
+                    try { await setDoc(doc(db, "packages", newPack.id), newPack, { merge: true }); } catch {}
+                }
+                showToast("नया package add और live sync हो गया!", "success");
+            }
+            resetPkgForm();
+            savePacks();
         };
 
         document.querySelectorAll(".cat-btn").forEach(b => b.onclick = () => {

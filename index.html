@@ -135,19 +135,26 @@
         </section>
 
         <section id="player-details-section" class="glass rounded-3xl p-4 sm:p-5 grid sm:grid-cols-2 gap-3 transition-opacity">
-            <div class="space-y-1">
+            <div id="uid-field-wrap" class="space-y-1">
                 <div class="relative">
                     <i class="fa-solid fa-id-card text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
                     <input id="uid-input" type="tel" maxlength="12" placeholder="Free Fire UID (7–12 अंक) *" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm font-mono transition">
                 </div>
                 <p id="uid-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
             </div>
-            <div class="space-y-1">
+            <div id="name-field-wrap" class="space-y-1">
                 <div class="relative">
                     <i class="fa-solid fa-user text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
                     <input id="player-name-input" type="text" maxlength="24" placeholder="In-Game Player Name *" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm transition">
                 </div>
                 <p id="player-name-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
+            </div>
+            <div id="email-field-wrap" class="hidden sm:col-span-2 space-y-1">
+                <div class="relative">
+                    <i class="fa-solid fa-envelope text-emerald-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input id="redeem-email-input" type="email" maxlength="80" placeholder="Email ID डालें (इसी पर Redeem Code भेजा जाएगा) *" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-400 outline-none text-sm transition">
+                </div>
+                <p id="redeem-email-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
             </div>
         </section>
 
@@ -463,7 +470,7 @@
             document.getElementById("kpi-pending").textContent = String(allOrders.filter(o => (o.status || "pending") === "pending").length);
             document.getElementById("kpi-revenue").textContent = `₹${allOrders.filter(o => o.status === "approved").reduce((s, o) => s + Number(o.amount || 0), 0)}`;
             document.getElementById("orders-list").innerHTML = mine.length
-                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span><p class="text-slate-400 font-mono">${o.uid === "REDEEM_CODE" ? "Type: Redeem Code (No UID)" : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p></div>`).join("")
+                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span><p class="text-slate-400 font-mono">${(o.deliveryType === "email" || o.uid === "REDEEM_CODE") ? `Email: ${escHtml(o.email || "-")}` : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p></div>`).join("")
                 : `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं मिला।</p>`;
             document.getElementById("admin-orders-list").innerHTML = allOrders.length
                 ? allOrders.map((o, i) => {
@@ -473,7 +480,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <div>
                                 <b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span>
-                                <p class="text-slate-400 font-mono">${o.uid === "REDEEM_CODE" ? "Type: Redeem Code (No UID)" : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p>
+                                <p class="text-slate-400 font-mono">${(o.deliveryType === "email" || o.uid === "REDEEM_CODE") ? `Send Code To Email: ${escHtml(o.email || "-")}` : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p>
                             </div>
                             <div class="flex gap-1.5 shrink-0">
                                 <button type="button" data-i="${i}" data-s="approved" class="act px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve</button>
@@ -661,49 +668,62 @@
 
         uidEl.addEventListener("input", () => { uidErr.classList.add("hidden"); uidEl.classList.remove("shake"); });
         nameEl.addEventListener("input", () => { nameErr.classList.add("hidden"); nameEl.classList.remove("shake"); });
+        document.getElementById("redeem-email-input")?.addEventListener("input", () => { document.getElementById("redeem-email-error")?.classList.add("hidden"); document.getElementById("redeem-email-input")?.classList.remove("shake"); });
 
+        function isRedeemPack(pack = selectedPack) {
+            return Boolean(pack && pack.cat === "redeem");
+        }
         function requiresPlayerDetails(pack = selectedPack) {
             return Boolean(pack && pack.cat !== "redeem");
         }
         function syncPlayerInputsState() {
-            const needed = requiresPlayerDetails();
-            const sec = document.getElementById("player-details-section");
+            const isRedeem = isRedeemPack();
+            const uidWrap = document.getElementById("uid-field-wrap");
+            const nameWrap = document.getElementById("name-field-wrap");
+            const emailWrap = document.getElementById("email-field-wrap");
             const uidInput = document.getElementById("uid-input");
             const nameInput = document.getElementById("player-name-input");
+            const emailInput = document.getElementById("redeem-email-input");
             const uidErrEl = document.getElementById("uid-error");
             const nameErrEl = document.getElementById("player-name-error");
-            if (sec) {
-                sec.classList.toggle("opacity-65", !needed);
-            }
-            if (uidInput) {
-                uidInput.placeholder = needed
-                    ? "Free Fire UID (7–12 अंक) *"
-                    : "Free Fire UID (Redeem Code के लिए ज़रूरी नहीं)";
-            }
-            if (nameInput) {
-                nameInput.placeholder = needed
-                    ? "In-Game Player Name *"
-                    : "In-Game Player Name (Redeem Code के लिए ज़रूरी नहीं)";
-            }
-            if (!needed) {
+            const emailErrEl = document.getElementById("redeem-email-error");
+
+            if (uidWrap) uidWrap.classList.toggle("hidden", isRedeem);
+            if (nameWrap) nameWrap.classList.toggle("hidden", isRedeem);
+            if (emailWrap) emailWrap.classList.toggle("hidden", !isRedeem);
+
+            if (isRedeem) {
                 uidErrEl?.classList.add("hidden");
                 nameErrEl?.classList.add("hidden");
                 uidInput?.classList.remove("shake");
                 nameInput?.classList.remove("shake");
+            } else {
+                emailErrEl?.classList.add("hidden");
+                emailInput?.classList.remove("shake");
             }
         }
         function validatePlayerDetails() {
+            const emailEl = document.getElementById("redeem-email-input");
+            const emailErr = document.getElementById("redeem-email-error");
+            uidErr.classList.add("hidden");
+            nameErr.classList.add("hidden");
+            emailErr?.classList.add("hidden");
+            uidEl.classList.remove("shake");
+            nameEl.classList.remove("shake");
+            emailEl?.classList.remove("shake");
+
+            if (isRedeemPack()) {
+                const email = (emailEl?.value || "").trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                    triggerShake(emailEl, emailErr, "Redeem Code भेजने के लिए सही Email ID डालें");
+                    return null;
+                }
+                return { uid: "REDEEM_CODE", name: "", email };
+            }
+
             const uid = (uidEl.value || "").replace(/\D/g, "").trim();
             const name = (nameEl.value || "").trim();
             uidEl.value = uid;
-            uidErr.classList.add("hidden");
-            nameErr.classList.add("hidden");
-            uidEl.classList.remove("shake");
-            nameEl.classList.remove("shake");
-
-            if (!requiresPlayerDetails()) {
-                return { uid: uid || "REDEEM_CODE", name: name || "Redeem User" };
-            }
 
             if (!/^\d{7,12}$/.test(uid)) {
                 triggerShake(uidEl, uidErr, "पहले सही 7–12 अंकों का Free Fire UID डालें");
@@ -713,7 +733,7 @@
                 triggerShake(nameEl, nameErr, "पहले अपना In-Game Player Name डालें (कम से कम 2 अक्षर)");
                 return null;
             }
-            return { uid, name };
+            return { uid, name, email: "" };
         }
 
         function closeCheckoutModal() {
@@ -732,7 +752,7 @@
             const details = validatePlayerDetails();
             if (!details) {
                 closeCheckoutModal();
-                document.getElementById("uid-input").scrollIntoView({ behavior: "smooth", block: "center" });
+                (isRedeemPack() ? document.getElementById("redeem-email-input") : document.getElementById("uid-input"))?.scrollIntoView({ behavior: "smooth", block: "center" });
                 return;
             }
 
@@ -742,7 +762,7 @@
             document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price}`;
             document.getElementById("co-player").textContent = requiresPlayerDetails()
                 ? `UID: ${details.uid} • Name: ${details.name}`
-                : "Redeem Code Order • UID / In-Game Name ज़रूरी नहीं";
+                : `Redeem Code • Email: ${details.email}`;
             document.getElementById("co-upi-id").textContent = upiId;
             document.getElementById("upi-intent-link").href = upiUrl;
             const qrEl = document.getElementById("co-qr-img"); qrEl.style.display = ""; qrEl.src = qrApiUrl;
@@ -794,11 +814,14 @@
             if (!details) return;
             const utr = document.getElementById("utr-input").value.trim();
             if (!/^\d{12}$/.test(utr)) return showToast("कृपया सही 12 अंकों का UTR / Ref नंबर डालें", "error");
+            const isRedeemOrder = isRedeemPack();
             const rec = {
                 pack: selectedPack.name,
                 amount: selectedPack.price,
-                uid: details.uid,
-                playerName: details.name,
+                deliveryType: isRedeemOrder ? "email" : "uid",
+                uid: isRedeemOrder ? "REDEEM_CODE" : details.uid,
+                playerName: isRedeemOrder ? "" : details.name,
+                email: isRedeemOrder ? (details.email || "") : "",
                 utr,
                 screenshot: currentScreenshotData,
                 clientKey,

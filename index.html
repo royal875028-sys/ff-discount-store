@@ -81,8 +81,8 @@
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">OFFICIAL</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <button type="button" id="cloud-status-text" title="Retry" class="text-[11px] text-amber-300 font-semibold truncate text-left hover:underline">Connecting Cloud...</button>
+                        <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <button type="button" id="cloud-status-text" title="Retry" class="text-[11px] text-emerald-300 font-semibold truncate text-left hover:underline">Local Vault Ready</button>
                     </div>
                 </div>
             </div>
@@ -105,13 +105,13 @@
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                 <div class="space-y-2 max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">
-                        <i class="fa-solid fa-bolt"></i> Direct UPI Instant Verification • Direct UID Top-Up
+                        <i class="fa-solid fa-bolt"></i> Direct UPI Instant Verification • One-Time Redeem Code Vault
                     </div>
                     <h2 class="gaming-font text-3xl sm:text-5xl font-bold text-white leading-tight">
                         Diamonds &amp; Memberships <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent">Pro Marketplace</span>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-300">
-                        अपना Free Fire UID और In-Game Name डालें, पैक चुनें, UPI ID कॉपी करके या ऐप से पेमेंट करें और UTR + स्क्रीनशॉट सबमिट करें।
+                        अपना Redeem Code प्लान चुनें (या UID Top-Up), QR / UPI ID से पेमेंट करें और UTR डालें। Approve होते ही एक-बार इस्तेमाल होने वाला कोड आपको मिल जाएगा।
                     </p>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 lg:w-80 shrink-0 text-center">
@@ -121,9 +121,9 @@
                         <p class="text-[10px] text-slate-400">Delivery</p>
                     </div>
                     <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3">
-                        <i class="fa-solid fa-lock text-emerald-400 text-sm"></i>
-                        <p class="text-xs font-extrabold text-white mt-1">Private</p>
-                        <p class="text-[10px] text-slate-400">Order View</p>
+                        <i class="fa-solid fa-key text-emerald-400 text-sm"></i>
+                        <p class="text-xs font-extrabold text-white mt-1">1x Unique</p>
+                        <p class="text-[10px] text-slate-400">Code Lock</p>
                     </div>
                     <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3">
                         <i class="fa-solid fa-percent text-sky-400 text-sm"></i>
@@ -138,24 +138,24 @@
             <div id="uid-field-wrap" class="space-y-1">
                 <div class="relative">
                     <i class="fa-solid fa-id-card text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
-                    <input id="uid-input" type="tel" maxlength="12" placeholder="Free Fire UID (7–12 अंक) *" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm font-mono transition">
+                    <input id="uid-input" type="tel" maxlength="12" placeholder="Free Fire UID (7–12 अंक)" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm font-mono transition">
                 </div>
                 <p id="uid-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
             </div>
             <div id="name-field-wrap" class="space-y-1">
                 <div class="relative">
                     <i class="fa-solid fa-user text-slate-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
-                    <input id="player-name-input" type="text" maxlength="24" placeholder="In-Game Player Name *" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm transition">
+                    <input id="player-name-input" type="text" maxlength="24" placeholder="In-Game Player Name" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-amber-400 outline-none text-sm transition">
                 </div>
                 <p id="player-name-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
             </div>
             <div id="email-field-wrap" class="hidden sm:col-span-2 space-y-1">
                 <div class="relative">
                     <i class="fa-solid fa-envelope text-emerald-400 text-xs absolute left-4 top-1/2 -translate-y-1/2"></i>
-                    <input id="redeem-email-input" type="email" maxlength="80" placeholder="Email ID डालें (इसी पर Redeem Code भेजा जाएगा) *" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-400 outline-none text-sm transition">
+                    <input id="redeem-email-input" type="email" maxlength="80" placeholder="Email ID डालें (इसी पर Redeem Code भेजा जाएगा / Orders में दिखेगा) *" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-400 outline-none text-sm transition">
                 </div>
                 <p id="redeem-email-error" class="hidden text-[11px] text-rose-400 font-semibold px-1"></p>
-                <p class="text-[11px] text-emerald-300/90 px-1">कोड मिलने के बाद Spam / Promotions फ़ोल्डर भी ज़रूर चेक करें (डिजिटल कोड फ़ॉर्मेट में भेजा जाएगा)।</p>
+                <p class="text-[11px] text-emerald-300/90 px-1">कोड approve होने के बाद My Orders में दिख जाएगा और Spam / Promotions फ़ोल्डर भी चेक करें।</p>
             </div>
         </section>
 
@@ -163,7 +163,7 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <div>
                     <h3 class="gaming-font text-2xl font-bold text-white">All Packages</h3>
-                    <p class="text-xs text-slate-400">किसी भी पैक पर क्लिक करके नीचे से Checkout करें</p>
+                    <p class="text-xs text-slate-400">Redeem Code प्लान चुनें या UID Top-Up पैक — नीचे से Checkout करें</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <input id="pack-search" type="text" placeholder="Search pack..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none focus:border-amber-400 w-36 sm:w-44">
@@ -174,74 +174,40 @@
                     </select>
                     <div class="flex gap-1.5">
                         <button type="button" data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold tab-active">All</button>
+                        <button type="button" data-cat="redeem" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">Redeem Codes</button>
                         <button type="button" data-cat="membership" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">Memberships</button>
                         <button type="button" data-cat="diamond" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">Diamonds</button>
-                        <button type="button" data-cat="redeem" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700">Redeem Codes</button>
                     </div>
                 </div>
             </div>
             <div id="packs-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
         </section>
 
-        <section class="glass rounded-3xl p-5 sm:p-6 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800/80 pb-4">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[10px] font-extrabold mb-1">
-                        <i class="fa-solid fa-certificate"></i> Official Store Standards
-                    </div>
-                    <h3 class="gaming-font text-2xl font-bold text-white">Store Policies &amp; Help Center</h3>
-                </div>
-                <span class="text-[11px] text-slate-300 font-semibold">Bhart FF Store • Digital Fulfilment</span>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-3">
-                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-1.5 text-xs">
-                    <p class="font-extrabold text-amber-300"><i class="fa-solid fa-clock mr-1.5"></i>Dispatch Window</p>
-                    <p class="text-slate-300">UTR वेरिफ़िकेशन के बाद <b>2–10 मिनट</b> के भीतर UID टॉप-अप या Email पर Redeem Code डिस्पैच किया जाता है।</p>
-                </div>
-                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-1.5 text-xs">
-                    <p class="font-extrabold text-emerald-300"><i class="fa-solid fa-file-shield mr-1.5"></i>Order &amp; Refund Terms</p>
-                    <p class="text-slate-300">गलत UID, Email या डुप्लीकेट UTR पर ऑर्डर <b>rejected</b> हो सकता है। किसी भी समस्या के लिए UTR के साथ Support से संपर्क करें।</p>
-                </div>
-                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-1.5 text-xs">
-                    <p class="font-extrabold text-sky-300"><i class="fa-solid fa-list-check mr-1.5"></i>Status Guide</p>
-                    <p class="text-slate-300"><b>pending:</b> वेरिफ़िकेशन जारी • <b>approved:</b> पूरा हुआ • <b>rejected:</b> डिटेल/UTR में त्रुटि।</p>
-                </div>
-            </div>
-
-            <div class="rounded-2xl bg-slate-950/70 border border-slate-800/90 p-4 text-xs text-slate-300 grid sm:grid-cols-2 gap-3">
-                <p><b class="text-white">12-Digit UTR कहाँ मिलता है?</b> GPay, PhonePe, Paytm या BHIM की Transaction History से “UTR / UPI Ref No.” कॉपी करें।</p>
-                <p><b class="text-white">How It Works:</b> पैक चुनें, UID/Email भरें, UPI से भुगतान करें और My Orders में लाइव स्टेटस ट्रैक करें।</p>
-            </div>
-        </section>
-
         <footer class="glass rounded-3xl px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400">
             <div class="flex items-center gap-2">
                 <span class="font-bold text-white">Bhart FF Store</span>
                 <span>•</span>
-                <span>Digital Top-Up &amp; Redeem Code Portal</span>
+                <span>One-Time Redeem Code Vault &amp; UID Top-Up</span>
             </div>
             <div class="flex items-center gap-4">
                 <span>UID Top-Up</span>
-                <span>Email Redeem</span>
+                <span>1x Redeem Vault</span>
                 <span>UPI Verified</span>
             </div>
         </footer>
     </main>
 
-    <button type="button" id="support-fab" class="fixed bottom-24 right-4 z-40 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-xl shadow-emerald-500/30 flex items-center gap-2 transition">
-        <i class="fa-brands fa-whatsapp text-lg"></i><span class="hidden sm:inline">Help</span>
-    </button>
-
+    <!-- Bottom Checkout Bar -->
     <div class="fixed bottom-0 inset-x-0 z-40 glass border-x-0 border-b-0">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <div id="bar-art" class="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0"></div>
                 <div class="min-w-0">
-                    <p id="bar-pack-name" class="gaming-font text-lg font-bold text-white truncate">Weekly Lite Membership</p>
+                    <p id="bar-pack-name" class="gaming-font text-lg font-bold text-white truncate">₹80 Redeem Code</p>
                     <div class="flex items-center gap-2">
-                        <p id="bar-price" class="text-sm text-amber-400 font-extrabold">₹45</p>
-                        <span id="bar-mrp" class="text-[11px] text-slate-400 line-through">₹59</span>
+                        <p id="bar-price" class="text-sm text-amber-400 font-extrabold">₹80</p>
+                        <span id="bar-mrp" class="text-[11px] text-slate-400 line-through">₹85</span>
+                        <span id="bar-stock" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold"></span>
                     </div>
                 </div>
             </div>
@@ -259,17 +225,17 @@
                 <button type="button" id="close-support" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 text-xs text-slate-300 space-y-1.5">
-                <p><b class="text-white">WhatsApp:</b> <span id="support-wa-display" class="font-mono text-emerald-300">+91 9918734186</span></p>
-                <p><b class="text-white">Telegram:</b> <span id="support-tg-display" class="font-mono text-sky-300">@ffdiscountstore_support</span></p>
+                <p><b class="text-white">WhatsApp:</b> <span class="font-mono text-emerald-300">+91 9918734186</span></p>
+                <p><b class="text-white">Telegram:</b> <span class="font-mono text-sky-300">@ffdiscountstore_support</span></p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
-                <a id="support-wa-link" href="https://wa.me/919918734186" target="_blank" rel="noopener" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">WhatsApp</a>
-                <a id="support-tg-link" href="https://t.me/ffdiscountstore_support" target="_blank" rel="noopener" class="py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">Telegram</a>
+                <a href="https://wa.me/919918734186" target="_blank" rel="noopener" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">WhatsApp</a>
+                <a href="https://t.me/ffdiscountstore_support" target="_blank" rel="noopener" class="py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">Telegram</a>
             </div>
         </div>
     </div>
 
-    <!-- Separate Checkout Modal (No QR Scanner - Direct UPI Copy + Intent + UTR + Screenshot) -->
+    <!-- Checkout Modal -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
         <div class="glass w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3.5">
             <div class="flex justify-between items-center">
@@ -279,6 +245,7 @@
             <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3 space-y-1 text-xs">
                 <p id="co-summary" class="text-white font-bold"></p>
                 <p id="co-player" class="text-slate-400 font-mono"></p>
+                <p id="co-stock-note" class="text-emerald-300 font-semibold"></p>
             </div>
 
             <div class="bg-slate-950 p-4 rounded-2xl border border-amber-400/30 space-y-3">
@@ -286,819 +253,603 @@
                     <div class="p-2.5 bg-white rounded-2xl shadow-md">
                         <img id="co-qr-img" src="" alt="Auto-Fill UPI QR Code" class="w-44 h-44 object-contain" onerror="this.style.display='none'">
                     </div>
-                    <p id="co-qr-caption" class="text-[11px] text-emerald-300 font-semibold text-center"></p>
+                    <p class="text-[11px] text-slate-400">QR स्कैन करें या नीचे UPI ID कॉपी करके भुगतान करें</p>
                 </div>
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                    <div>
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Pay to UPI ID</p>
-                        <p id="co-upi-id" class="text-base font-mono font-extrabold text-amber-300 mt-0.5">8750049656</p>
-                    </div>
-                    <button type="button" id="copy-upi-btn" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-extrabold transition shrink-0">
-                        <i class="fa-regular fa-copy mr-1"></i>Copy UPI
-                    </button>
+
+                <div class="flex items-center justify-between gap-2 bg-slate-900 px-3 py-2 rounded-xl border border-slate-700">
+                    <span id="co-upi-text" class="text-xs font-mono text-amber-300 truncate"></span>
+                    <button type="button" id="copy-upi-btn" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold shrink-0">Copy</button>
                 </div>
-                <a id="upi-intent-link" href="#" class="block text-center py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">
-                    <i class="fa-solid fa-mobile-screen-button mr-1"></i>UPI App खोलें (Auto-Fill Amount)
+
+                <a id="co-upi-intent" href="#" class="w-full py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Open UPI App (Auto Amount)
                 </a>
             </div>
 
             <div class="space-y-2.5">
-                <div>
-                    <label class="text-[11px] font-bold text-slate-300 block mb-1">12-Digit UTR / Ref Number *</label>
-                    <input id="utr-input" type="tel" maxlength="12" placeholder="12 अंकों का UTR नंबर डालें" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono outline-none focus:border-amber-400">
-                </div>
-                <div>
-                    <label class="text-[11px] font-bold text-slate-300 block mb-1">Payment Screenshot Upload (Optional / Proof)</label>
-                    <label class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-600 text-xs font-bold text-slate-300 cursor-pointer transition">
-                        <i class="fa-solid fa-image text-amber-400"></i>
-                        <span id="ss-label">स्क्रीनशॉट चुनें (Auto-Compress)</span>
-                        <input id="ss-input" type="file" accept="image/*" class="hidden">
-                    </label>
-                    <img id="ss-preview" src="" alt="Screenshot Preview" class="hidden mt-2 w-full max-h-36 object-contain rounded-xl border border-slate-800 bg-slate-950">
-                </div>
+                <input id="utr-input" type="text" maxlength="12" placeholder="12-Digit UTR / UPI Ref No. *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-xs font-mono">
+                <label class="block text-[11px] text-slate-400">Payment Screenshot (Optional, PNG/JPG)</label>
+                <input id="ss-input" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-300 file:font-bold">
+                <button type="button" id="submit-order-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20">
+                    Submit Order for Verification
+                </button>
             </div>
-
-            <button type="button" id="submit-order-btn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition shadow-lg shadow-emerald-500/20">
-                Submit Order
-            </button>
         </div>
     </div>
 
-    <!-- Orders Modal -->
-    <div id="orders-modal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-        <div class="glass w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl p-5 space-y-3">
+    <!-- My Orders Modal -->
+    <div id="orders-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
+        <div class="glass w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl p-5 space-y-4">
             <div class="flex justify-between items-center">
-                <h3 class="gaming-font text-xl font-bold">My Orders</h3>
+                <h3 class="gaming-font text-2xl font-bold text-sky-400">My Orders &amp; Redeem Codes</h3>
                 <button type="button" id="close-orders" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <input id="my-order-search" type="text" placeholder="UID या UTR से फ़िल्टर करें..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono outline-none focus:border-amber-400">
-            <div id="orders-list" class="space-y-2"></div>
+            <div id="orders-list" class="space-y-3"></div>
         </div>
     </div>
 
-    <!-- Admin Modal -->
+    <!-- Admin Panel Modal -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
-        <div class="glass w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl p-5 space-y-4">
-            <div class="flex justify-between items-center">
-                <h3 class="gaming-font text-2xl font-bold text-amber-400">Admin Suite</h3>
+        <div class="glass w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl p-5 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="gaming-font text-2xl font-bold text-amber-400">Admin Control &amp; Redeem Vault</h3>
+                    <p class="text-xs text-slate-400">Denomination-wise codes डालें — approve करते ही 1-time code deliver होगा</p>
+                </div>
                 <button type="button" id="close-admin" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="grid grid-cols-3 gap-2.5 text-center">
-                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3"><p class="text-[11px] text-slate-400">Total</p><p id="kpi-total" class="text-xl font-black">0</p></div>
-                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3"><p class="text-[11px] text-amber-300">Pending</p><p id="kpi-pending" class="text-xl font-black text-amber-400">0</p></div>
-                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3"><p class="text-[11px] text-emerald-300">Approved</p><p id="kpi-revenue" class="text-xl font-black text-emerald-400">₹0</p></div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" data-admin-tab="orders" class="admin-tab px-4 py-2 rounded-xl text-xs font-extrabold tab-active">Orders</button>
+                <button type="button" data-admin-tab="vault" class="admin-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800">Redeem Code Vault (By Amount)</button>
+                <button type="button" data-admin-tab="settings" class="admin-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800">UPI Settings</button>
             </div>
-            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                    <p class="text-xs font-bold text-white">UPI &amp; Store Settings (Cloud Sync)</p>
-                    <span class="text-[10px] text-emerald-300 font-semibold">Live for all users</span>
-                </div>
-                <div class="grid sm:grid-cols-3 gap-2">
-                    <input id="admin-upi-id" type="text" placeholder="UPI ID (e.g. 8750049656)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono outline-none focus:border-amber-400">
-                    <input id="admin-payee-name" type="text" placeholder="Payee Name (e.g. Bhart)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none focus:border-amber-400">
-                </div>
-                <div class="flex justify-end">
-                    <button type="button" id="save-upi-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">Save &amp; Sync UPI</button>
-                </div>
-            </div>
-            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <p class="text-xs font-bold text-white">Package Manager (Add / Edit / Delete)</p>
-                        <p class="text-[11px] text-slate-400">नया package जोड़ें, पुराने को edit करें या delete करें</p>
+
+            <!-- Admin Tab 1: Orders -->
+            <div id="admin-tab-orders" class="space-y-3"></div>
+
+            <!-- Admin Tab 2: Redeem Code Vault -->
+            <div id="admin-tab-vault" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div id="denom-tabs" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex gap-2">
+                        <input id="new-denom-input" type="number" min="1" placeholder="New ₹ (e.g. 250)" class="w-32 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none">
+                        <button type="button" id="add-denom-btn" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">+ Section</button>
                     </div>
-                    <button type="button" id="reset-packs-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200">Reset Default</button>
                 </div>
-                <form id="pack-form" class="grid sm:grid-cols-6 gap-2 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
-                    <input id="pkg-id" type="hidden">
-                    <input id="pkg-name" type="text" placeholder="Package Name *" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none focus:border-amber-400">
-                    <input id="pkg-price" type="number" min="1" placeholder="Price (₹) *" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono outline-none focus:border-amber-400">
-                    <input id="pkg-mrp" type="number" min="1" placeholder="MRP (₹)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono outline-none focus:border-amber-400">
-                    <select id="pkg-cat" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none focus:border-amber-400">
-                        <option value="membership">Membership</option>
-                        <option value="diamond">Diamond</option>
-                        <option value="redeem">Redeem Code</option>
-                    </select>
-                    <input id="pkg-tag" type="text" maxlength="14" placeholder="Tag (HOT)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none focus:border-amber-400">
-                    <div class="sm:col-span-6 flex items-center gap-2">
-                        <button type="submit" id="pkg-submit-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Add Package</button>
-                        <button type="button" id="pkg-cancel-btn" class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Cancel Edit</button>
+
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 id="vault-section-title" class="gaming-font text-xl font-bold text-amber-300">₹80 Redeem Code Stock</h4>
+                        <div class="flex gap-2 text-xs font-mono">
+                            <span id="vault-unused-count" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300">Unused: 0</span>
+                            <span id="vault-used-count" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">Used: 0</span>
+                        </div>
                     </div>
-                </form>
-                <div id="admin-packs-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    <textarea id="vault-codes-input" rows="5" placeholder="यहाँ हर लाइन में एक Redeem Code डालें (सिर्फ़ इसी ₹ सेक्शन के लिए):&#10;FFIN-XXXX-YYYY-1111&#10;FFIN-AAAA-BBBB-2222" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-xs font-mono"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="save-vault-codes-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold">Add Codes to Stock</button>
+                        <button type="button" id="clear-used-codes-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-950 text-rose-300 text-xs font-bold">Clear Used Codes</button>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-3">
+                    <div class="rounded-2xl bg-slate-950 border border-emerald-500/25 p-3.5 space-y-2">
+                        <p class="text-xs font-extrabold text-emerald-300">Available (Unused — 1x Next)</p>
+                        <div id="vault-unused-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs font-mono"></div>
+                    </div>
+                    <div class="rounded-2xl bg-slate-950 border border-slate-700 p-3.5 space-y-2">
+                        <p class="text-xs font-extrabold text-slate-300">Delivered / Used (Locked)</p>
+                        <div id="vault-used-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs font-mono"></div>
+                    </div>
+                </div>
             </div>
-            <div id="admin-orders-list" class="space-y-2"></div>
+
+            <!-- Admin Tab 3: Settings -->
+            <div id="admin-tab-settings" class="hidden rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                <label class="block text-xs text-slate-400">UPI ID</label>
+                <input id="cfg-upi-id" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
+                <label class="block text-xs text-slate-400">Payee Name</label>
+                <input id="cfg-upi-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs">
+                <button type="button" id="save-cfg-btn" class="px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">Save Settings</button>
+            </div>
         </div>
     </div>
 
-    <!-- Admin PIN Modal -->
-    <div id="admin-pin-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
-        <div class="glass w-full max-w-sm rounded-3xl p-5 space-y-3.5">
-            <div class="flex justify-between items-center">
-                <h3 class="gaming-font text-xl font-bold text-amber-400">Admin Login</h3>
-                <button type="button" id="close-admin-pin" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <input id="admin-pin-input" type="password" placeholder="Enter Admin PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-amber-400">
-            <p id="admin-pin-error" class="hidden text-[11px] text-rose-400 font-semibold">गलत PIN</p>
-            <button type="button" id="submit-admin-pin-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold">Unlock Admin</button>
-        </div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { initializeFirestore, collection, addDoc, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyDFZCRNHOHRhYztKoQj6TS7bLxiwrevMXU",
-            authDomain: "ff-discount-store-59e3b.firebaseapp.com",
-            projectId: "ff-discount-store-59e3b",
-            storageBucket: "ff-discount-store-59e3b.firebasestorage.app",
-            messagingSenderId: "1093181350113",
-            appId: "1:1093181350113:web:4889aa835553aadb7817a0",
-            measurementId: "G-MM7B62RES9"
+    <script>
+        const STORAGE_KEYS = {
+            orders: 'bhart_ff_orders_v1',
+            vault: 'bhart_ff_redeem_vault_v1',
+            config: 'bhart_ff_config_v1',
+            adminAuthed: 'bhart_ff_admin_auth_v1'
         };
 
-        const DEFAULT_PACKS = [
-            { id: "weekly_lite", name: "Weekly Lite Membership", price: 45, mrp: 59, cat: "membership", tag: "HOT", glow: "rgba(251, 191, 36, 0.34)" },
-            { id: "weekly", name: "Weekly Membership", price: 159, mrp: 199, cat: "membership", tag: "POPULAR", glow: "rgba(249, 115, 22, 0.34)" },
-            { id: "monthly", name: "Monthly Membership", price: 799, mrp: 999, cat: "membership", tag: "BEST VALUE", glow: "rgba(168, 85, 247, 0.34)" },
-            { id: "d_100", name: "100 Diamonds", price: 85, mrp: 100, cat: "diamond", tag: "STARTER", glow: "rgba(56, 189, 248, 0.32)" },
-            { id: "d_310", name: "310 Diamonds", price: 240, mrp: 290, cat: "diamond", tag: "SAVE 17%", glow: "rgba(34, 211, 238, 0.34)" },
-            { id: "d_520", name: "520 Diamonds", price: 399, mrp: 490, cat: "diamond", tag: "SAVE 19%", glow: "rgba(59, 130, 246, 0.35)" },
-            { id: "d_1060", name: "1060 Diamonds", price: 789, mrp: 950, cat: "diamond", tag: "SAVE 17%", glow: "rgba(99, 102, 241, 0.35)" },
-            { id: "d_2180", name: "2180 Diamonds", price: 1579, mrp: 1900, cat: "diamond", tag: "SAVE 17%", glow: "rgba(139, 92, 246, 0.35)" },
-            { id: "rc_10", name: "₹10 Google Play Redeem Code", price: 8, mrp: 10, cat: "redeem", tag: "SAVE 20%", glow: "rgba(52, 211, 153, 0.34)" },
-            { id: "rc_20", name: "₹20 Google Play Redeem Code", price: 16, mrp: 20, cat: "redeem", tag: "SAVE 20%", glow: "rgba(52, 211, 153, 0.34)" },
-            { id: "rc_30", name: "₹30 Google Play Redeem Code", price: 24, mrp: 30, cat: "redeem", tag: "SAVE 20%", glow: "rgba(52, 211, 153, 0.34)" },
-            { id: "rc_50", name: "₹50 Google Play Redeem Code", price: 40, mrp: 50, cat: "redeem", tag: "SAVE 20%", glow: "rgba(16, 185, 129, 0.34)" },
-            { id: "rc_100", name: "₹100 Google Play Redeem Code", price: 80, mrp: 100, cat: "redeem", tag: "SAVE 20%", glow: "rgba(20, 184, 166, 0.34)" },
-            { id: "rc_200", name: "₹200 Google Play Redeem Code", price: 160, mrp: 200, cat: "redeem", tag: "SAVE 20%", glow: "rgba(20, 184, 166, 0.34)" },
-            { id: "rc_300", name: "₹300 Google Play Redeem Code", price: 240, mrp: 300, cat: "redeem", tag: "SAVE 20%", glow: "rgba(16, 185, 129, 0.34)" },
-            { id: "rc_500", name: "₹500 Google Play Redeem Code", price: 399, mrp: 500, cat: "redeem", tag: "SAVE 20%", glow: "rgba(16, 185, 129, 0.34)" },
-            { id: "rc_1000", name: "₹1000 Google Play Redeem Code", price: 799, mrp: 1000, cat: "redeem", tag: "SAVE 20%", glow: "rgba(5, 150, 105, 0.34)" },
-            { id: "rc_2000", name: "₹2000 Google Play Redeem Code", price: 1599, mrp: 2000, cat: "redeem", tag: "SAVE 20%", glow: "rgba(4, 120, 87, 0.34)" },
-            { id: "rc_5000", name: "₹5000 Google Play Redeem Code", price: 3999, mrp: 5000, cat: "redeem", tag: "BEST DEAL", glow: "rgba(4, 120, 87, 0.34)" }
+        const PACKS = [
+            { id: 'rc-10', name: '₹10 Redeem Code', cat: 'redeem', denom: 10, price: 12, mrp: 15, glow: 'rgba(52,211,153,0.32)', icon: 'fa-ticket' },
+            { id: 'rc-29', name: '₹29 Redeem Code', cat: 'redeem', denom: 29, price: 32, mrp: 39, glow: 'rgba(56,189,248,0.32)', icon: 'fa-ticket' },
+            { id: 'rc-80', name: '₹80 Redeem Code', cat: 'redeem', denom: 80, price: 80, mrp: 89, glow: 'rgba(245,158,11,0.35)', icon: 'fa-ticket' },
+            { id: 'rc-100', name: '₹100 Redeem Code', cat: 'redeem', denom: 100, price: 98, mrp: 110, glow: 'rgba(168,85,247,0.32)', icon: 'fa-ticket' },
+            { id: 'rc-160', name: '₹160 Redeem Code', cat: 'redeem', denom: 160, price: 155, mrp: 175, glow: 'rgba(244,63,94,0.32)', icon: 'fa-ticket' },
+            { id: 'rc-500', name: '₹500 Redeem Code', cat: 'redeem', denom: 500, price: 475, mrp: 520, glow: 'rgba(251,191,36,0.38)', icon: 'fa-crown' },
+            { id: 'mem-wk', name: 'Weekly Membership', cat: 'membership', price: 139, mrp: 159, glow: 'rgba(56,189,248,0.3)', icon: 'fa-calendar-week' },
+            { id: 'mem-mo', name: 'Monthly Membership', cat: 'membership', price: 699, mrp: 799, glow: 'rgba(245,158,11,0.32)', icon: 'fa-calendar-days' },
+            { id: 'dia-100', name: '100 + 10 Diamonds', cat: 'diamond', price: 75, mrp: 85, glow: 'rgba(56,189,248,0.32)', icon: 'fa-gem' },
+            { id: 'dia-310', name: '310 + 31 Diamonds', cat: 'diamond', price: 229, mrp: 259, glow: 'rgba(168,85,247,0.32)', icon: 'fa-gem' }
         ];
 
-        const clientKey = localStorage.getItem("ff_client_key") || ("ck_" + Math.random().toString(36).slice(2, 12));
-        localStorage.setItem("ff_client_key", clientKey);
+        const DEFAULT_CONFIG = { upiId: 'bhartff@upi', upiName: 'Bhart FF Store', adminPin: '1234' };
+        const DEFAULT_VAULT = {
+            '10': [
+                { code: 'DEMO-RC10-A1B2', used: false, orderId: null, usedAt: null },
+                { code: 'DEMO-RC10-C3D4', used: false, orderId: null, usedAt: null }
+            ],
+            '29': [{ code: 'DEMO-RC29-E5F6', used: false, orderId: null, usedAt: null }],
+            '80': [{ code: 'DEMO-RC80-G7H8', used: false, orderId: null, usedAt: null }],
+            '100': [],
+            '160': [],
+            '500': []
+        };
 
-        let packs = JSON.parse(localStorage.getItem("ff_packs_pro") || "null") || [...DEFAULT_PACKS];
-        let upiId = localStorage.getItem("ff_upi_clean") || "8750049656";
-        let upiPayeeName = localStorage.getItem("ff_upi_payee") || "Bhart";
-        let selectedPack = packs[0];
-        let activeCat = "all", sortMode = "default", searchQuery = "";
-        let allOrders = JSON.parse(localStorage.getItem("ff_orders_clean") || "[]");
-        let myOrderIds = new Set(JSON.parse(localStorage.getItem("ff_my_order_ids") || "[]"));
-        let adminUnlocked = false, db = null;
-        let currentScreenshotData = "";
+        let state = {
+            cat: 'all',
+            search: '',
+            sort: 'default',
+            selectedPack: PACKS[2], // ₹80 Redeem Code default
+            activeDenom: '80',
+            orders: loadJson(STORAGE_KEYS.orders, []),
+            vault: loadJson(STORAGE_KEYS.vault, DEFAULT_VAULT),
+            config: loadJson(STORAGE_KEYS.config, DEFAULT_CONFIG),
+            pendingScreenshot: ''
+        };
 
-        function escHtml(v) {
-            return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        function loadJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : structuredClone(fallback);
+            } catch {
+                return structuredClone(fallback);
+            }
         }
-        function safeDataUrl(v) {
-            const s = String(v || "").trim();
-            return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s) ? s : "";
+        function saveAll() {
+            localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+            localStorage.setItem(STORAGE_KEYS.vault, JSON.stringify(state.vault));
+            localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(state.config));
         }
-        const toastBox = document.getElementById("toast-box");
-        function showToast(msg, type = "info") {
-            const el = document.createElement("div");
-            const colors = { error: "bg-rose-950 border-rose-500 text-rose-200", success: "bg-emerald-950 border-emerald-500 text-emerald-200", info: "bg-slate-900 border-amber-400 text-amber-200" };
-            el.className = `px-4 py-2.5 rounded-2xl border text-xs font-semibold shadow-xl ${colors[type] || colors.info}`;
+
+        function toast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const color = type === 'error' ? 'bg-rose-950 border-rose-500 text-rose-200' : 'bg-slate-900 border-amber-400 text-amber-200';
+            el.className = `px-4 py-2.5 rounded-xl border text-xs font-bold shadow-lg ${color}`;
             el.textContent = msg;
-            toastBox.appendChild(el);
-            setTimeout(() => el.remove(), 2800);
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
         }
 
-        function packSvg(p) {
-            if (p.cat === "membership") return `<i class="fa-solid fa-crown text-amber-400 text-xl"></i>`;
-            if (p.cat === "redeem") return `<i class="fa-solid fa-ticket text-emerald-400 text-xl"></i>`;
-            return `<i class="fa-solid fa-gem text-sky-400 text-xl"></i>`;
+        function getUnusedCount(denom) {
+            const list = state.vault[String(denom)] || [];
+            return list.filter(item => !item.used).length;
         }
 
-        function renderBar() {
-            const p = selectedPack || packs[0] || { name: "No Pack Available", price: 0, mrp: 0, cat: "diamond" };
-            document.getElementById("bar-pack-name").textContent = p.name;
-            document.getElementById("bar-price").textContent = `₹${p.price}`;
-            document.getElementById("bar-mrp").textContent = `₹${p.mrp || Math.round(p.price * 1.22)}`;
-            document.getElementById("bar-art").innerHTML = packSvg(p);
-            syncPlayerInputsState();
+        function updateFormVisibility() {
+            const isRedeem = state.selectedPack.cat === 'redeem';
+            document.getElementById('email-field-wrap').classList.toggle('hidden', !isRedeem);
+            const uidInput = document.getElementById('uid-input');
+            uidInput.placeholder = isRedeem ? 'Free Fire UID (Optional for Redeem Code)' : 'Free Fire UID (7–12 अंक) *';
         }
 
         function renderPacks() {
-            let list = activeCat === "all" ? [...packs] : packs.filter(p => p.cat === activeCat);
-            if (searchQuery) list = list.filter(p => p.name.toLowerCase().includes(searchQuery));
-            if (sortMode === "asc") list.sort((a, b) => a.price - b.price);
-            if (sortMode === "desc") list.sort((a, b) => b.price - a.price);
-            document.getElementById("packs-grid").innerHTML = list.map(p => `
-                <button type="button" data-id="${p.id}" class="pack-card ${selectedPack && p.id === selectedPack.id ? "pack-selected" : ""} text-left rounded-2xl p-3.5 flex flex-col justify-between gap-3">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/15 text-amber-300">${escHtml(p.tag || p.cat)}</span>
-                        <span class="text-[10px] font-bold text-emerald-300">SAVE</span>
-                    </div>
-                    <div class="pack-art rounded-2xl py-5 flex items-center justify-center" style="--glow:${p.glow}">${packSvg(p)}</div>
-                    <div>
-                        <p class="gaming-font text-lg font-bold text-white truncate">${escHtml(p.name)}</p>
-                        <p class="text-base font-black text-amber-400">₹${p.price} <span class="text-[11px] text-slate-400 line-through">₹${p.mrp || ""}</span></p>
-                    </div>
-                </button>
-            `).join("");
-            document.querySelectorAll("[data-id]").forEach(btn => {
-                btn.onclick = () => { selectedPack = packs.find(x => x.id === btn.dataset.id) || packs[0]; renderBar(); renderPacks(); };
-            });
-        }
+            const grid = document.getElementById('packs-grid');
+            let items = PACKS.filter(p => state.cat === 'all' || p.cat === state.cat);
+            if (state.search.trim()) {
+                const q = state.search.trim().toLowerCase();
+                items = items.filter(p => p.name.toLowerCase().includes(q));
+            }
+            if (state.sort === 'asc') items.sort((a, b) => a.price - b.price);
+            if (state.sort === 'desc') items.sort((a, b) => b.price - a.price);
 
-        function renderOrders() {
-            const q = (document.getElementById("my-order-search")?.value || "").trim().toLowerCase();
-            const mine = allOrders.filter(o => (myOrderIds.has(o.id) || o.clientKey === clientKey) && (!q || String(o.uid || "").toLowerCase().includes(q) || String(o.utr || "").toLowerCase().includes(q)));
-            document.getElementById("order-count-badge").textContent = String(mine.length);
-            document.getElementById("kpi-total").textContent = String(allOrders.length);
-            document.getElementById("kpi-pending").textContent = String(allOrders.filter(o => (o.status || "pending") === "pending").length);
-            document.getElementById("kpi-revenue").textContent = `₹${allOrders.filter(o => o.status === "approved").reduce((s, o) => s + Number(o.amount || 0), 0)}`;
-            document.getElementById("orders-list").innerHTML = mine.length
-                ? mine.map(o => `<div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs"><b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span><p class="text-slate-400 font-mono">${(o.deliveryType === "email" || o.uid === "REDEEM_CODE") ? `Email: ${escHtml(o.email || "-")}` : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p></div>`).join("")
-                : `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं मिला।</p>`;
-            document.getElementById("admin-orders-list").innerHTML = allOrders.length
-                ? allOrders.map((o, i) => {
-                    const proof = safeDataUrl(o.screenshot);
-                    return `
-                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2 text-xs">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
-                                <b>${escHtml(o.pack)} — ₹${escHtml(o.amount)}</b> <span class="text-amber-300">[${escHtml(o.status || "pending")}]</span>
-                                <p class="text-slate-400 font-mono">${(o.deliveryType === "email" || o.uid === "REDEEM_CODE") ? `Send Code To Email: ${escHtml(o.email || "-")}` : `UID: ${escHtml(o.uid)} • Name: ${escHtml(o.playerName || "-")}`} • UTR: ${escHtml(o.utr)}</p>
+            grid.innerHTML = items.map(p => {
+                const active = state.selectedPack.id === p.id ? 'pack-selected' : '';
+                const stockBadge = p.cat === 'redeem'
+                    ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">${getUnusedCount(p.denom)} left</span>`
+                    : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold">UID</span>`;
+                return `
+                    <button type="button" data-pack-id="${p.id}" class="pack-card ${active} rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
+                        <div class="pack-art rounded-xl p-4 flex items-center justify-center" style="--glow:${p.glow}">
+                            <i class="fa-solid ${p.icon} text-2xl text-amber-300"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">${p.cat}</span>
+                                ${stockBadge}
                             </div>
-                            <div class="flex gap-1.5 shrink-0">
-                                <button type="button" data-i="${i}" data-s="approved" class="act px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Approve</button>
-                                <button type="button" data-i="${i}" data-s="rejected" class="act px-2.5 py-1 rounded bg-rose-500 text-white font-bold">Reject</button>
+                            <p class="gaming-font text-lg font-bold text-white leading-tight">${p.name}</p>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-sm font-extrabold text-amber-400">₹${p.price}</span>
+                                <span class="text-[11px] text-slate-500 line-through">₹${p.mrp}</span>
                             </div>
                         </div>
-                        ${proof ? `<img src="${proof}" alt="Proof" class="w-full max-h-40 object-contain rounded-lg border border-slate-800 bg-black/40">` : ""}
-                    </div>
+                    </button>
                 `;
-                }).join("")
-                : `<p class="text-xs text-slate-400">कोई ऑर्डर नहीं है।</p>`;
-            document.querySelectorAll(".act").forEach(btn => {
-                btn.onclick = async () => {
-                    const o = allOrders[Number(btn.dataset.i)];
-                    if (!o) return;
-                    const prevStatus = o.status || "pending";
-                    o.status = btn.dataset.s;
-                    localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
-                    renderOrders();
-                    if (db && o.id && !String(o.id).startsWith("local_")) {
-                        try {
-                            await updateDoc(doc(db, "orders", o.id), { status: o.status, reviewedAt: serverTimestamp() });
-                            showToast(`Order ${o.status}`, "success");
-                        } catch (e) {
-                            o.status = prevStatus;
-                            localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
-                            renderOrders();
-                            showToast(`Cloud update failed: ${e?.code || e?.message || "error"}`, "error");
-                        }
-                    }
-                };
+            }).join('');
+
+            grid.querySelectorAll('[data-pack-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pack = PACKS.find(x => x.id === btn.dataset.packId);
+                    if (!pack) return;
+                    state.selectedPack = pack;
+                    if (pack.denom) state.activeDenom = String(pack.denom);
+                    updateFormVisibility();
+                    renderPacks();
+                    renderBar();
+                });
             });
         }
 
-        async function seedDefaultPackagesIfEmpty() {
-            if (!db) return;
-            await Promise.allSettled(
-                DEFAULT_PACKS.map((p, order) => setDoc(doc(db, "packages", p.id), { ...p, order }, { merge: true }))
-            );
-        }
-
-        const statusText = document.getElementById("cloud-status-text");
-        document.getElementById("cloud-status-text")?.addEventListener("click", () => {
-            if (statusText && statusText.textContent !== "Firebase Live") {
-                location.reload();
-            }
-        });
-
-        const statusDot = document.getElementById("status-dot");
-        const errBox = document.getElementById("err-box");
-        let liveCollections = 0;
-
-        function setCloudState(label, mode, detail = "") {
-            if (statusText) statusText.textContent = label;
-            if (statusDot) {
-                statusDot.className =
-                    mode === "ok"
-                        ? "w-2 h-2 rounded-full bg-emerald-400"
-                        : mode === "err"
-                        ? "w-2 h-2 rounded-full bg-rose-500"
-                        : "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-            }
-            if (errBox) {
-                if (detail) {
-                    errBox.textContent = detail;
-                    errBox.classList.remove("hidden");
-                } else {
-                    errBox.classList.add("hidden");
-                }
-            }
-        }
-
-        const cloudTimeout = setTimeout(() => {
-            if (statusText && statusText.textContent === "Connecting Cloud...") {
-                setCloudState("Local / Check Rules", "err", "Firestore response slow/blocked: Rules publish aur AdBlock/VPN check karein.");
-            }
-        }, 8000);
-
-        try {
-            const app = initializeApp(firebaseConfig);
-            db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true, useFetchStreams: false });
-
-            const listenerState = { orders: null, settings: null, packages: null };
-            const syncCloudStatus = () => {
-                const vals = Object.values(listenerState);
-                if (vals.some(v => v === "ok")) {
-                    clearTimeout(cloudTimeout);
-                    liveCollections = vals.filter(v => v === "ok").length;
-                    const errs = Object.entries(listenerState).filter(([, v]) => v && v !== "ok");
-                    if (errs.length) {
-                        setCloudState("Firebase Live (Partial)", "ok", errs.map(([k, m]) => `${k}: ${m}`).join(" | "));
-                    } else {
-                        setCloudState("Firebase Live", "ok", "");
-                    }
-                }
-            };
-            const markLive = (name) => {
-                listenerState[name] = "ok";
-                syncCloudStatus();
-            };
-            const onSnapErr = (name) => (err) => {
-                clearTimeout(cloudTimeout);
-                console.error(name, err);
-                const code = err?.code || "error";
-                listenerState[name] = code;
-                if (liveCollections === 0) {
-                    setCloudState(`Cloud Error (${code})`, "err", `${name}: ${err?.message || code}`);
-                } else {
-                    syncCloudStatus();
-                    showToast(`${name} sync error: ${code}`, "error");
-                }
-            };
-
-            onSnapshot(collection(db, "orders"), (snap) => {
-                markLive("orders");
-                allOrders = snap.docs.map(d => ({ id: d.id, status: "pending", ...d.data() }));
-                localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
-                renderOrders();
-            }, onSnapErr("orders"));
-
-            onSnapshot(doc(db, "settings", "store"), (snap) => {
-                markLive("settings");
-                if (snap.exists()) {
-                    const data = snap.data() || {};
-                    if (data.upiId) {
-                        upiId = String(data.upiId).trim();
-                        localStorage.setItem("ff_upi_clean", upiId);
-                        document.getElementById("co-upi-id").textContent = upiId;
-                        const adminUpiEl = document.getElementById("admin-upi-id");
-                        if (adminUpiEl && document.activeElement !== adminUpiEl) adminUpiEl.value = upiId;
-                    }
-                    if (data.payeeName) {
-                        upiPayeeName = String(data.payeeName).trim();
-                        localStorage.setItem("ff_upi_payee", upiPayeeName);
-                        const adminPayeeEl = document.getElementById("admin-payee-name");
-                        if (adminPayeeEl && document.activeElement !== adminPayeeEl) adminPayeeEl.value = upiPayeeName;
-                    }
-                }
-            }, onSnapErr("settings"));
-
-            onSnapshot(collection(db, "packages"), async (snap) => {
-                markLive("packages");
-                if (snap.empty) {
-                    const seededFlag = localStorage.getItem("ff_packages_seeded_v25");
-                    if (!seededFlag) {
-                        localStorage.setItem("ff_packages_seeded_v25", "1");
-                        await seedDefaultPackagesIfEmpty();
-                    }
-                    return;
-                }
-                const cloudPacks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                cloudPacks.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-                packs = cloudPacks;
-                localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
-                if (!selectedPack || !packs.some(p => p.id === selectedPack.id)) {
-                    selectedPack = packs[0];
-                } else {
-                    selectedPack = packs.find(p => p.id === selectedPack.id) || packs[0];
-                }
-        renderBar();
-                renderPacks();
-                renderAdminPacks();
-            }, onSnapErr("packages"));
-        } catch (err) {
-            clearTimeout(cloudTimeout);
-            console.error("Firebase init failed:", err);
-            setCloudState("Cloud Init Failed", "err", err?.message || String(err));
-        }
-
-        const uidEl = document.getElementById("uid-input");
-        const nameEl = document.getElementById("player-name-input");
-        const uidErr = document.getElementById("uid-error");
-        const nameErr = document.getElementById("player-name-error");
-        const coModal = document.getElementById("checkout-modal");
-
-        function triggerShake(el, errEl, msg) {
-            errEl.textContent = msg;
-            errEl.classList.remove("hidden");
-            el.classList.remove("shake");
-            void el.offsetWidth;
-            el.classList.add("shake");
-            el.focus();
-            showToast(msg, "error");
-        }
-
-        uidEl.addEventListener("input", () => { uidErr.classList.add("hidden"); uidEl.classList.remove("shake"); });
-        nameEl.addEventListener("input", () => { nameErr.classList.add("hidden"); nameEl.classList.remove("shake"); });
-        document.getElementById("redeem-email-input")?.addEventListener("input", () => { document.getElementById("redeem-email-error")?.classList.add("hidden"); document.getElementById("redeem-email-input")?.classList.remove("shake"); });
-
-        function isRedeemPack(pack = selectedPack) {
-            return Boolean(pack && pack.cat === "redeem");
-        }
-        function requiresPlayerDetails(pack = selectedPack) {
-            return Boolean(pack && pack.cat !== "redeem");
-        }
-        function syncPlayerInputsState() {
-            const isRedeem = isRedeemPack();
-            const uidWrap = document.getElementById("uid-field-wrap");
-            const nameWrap = document.getElementById("name-field-wrap");
-            const emailWrap = document.getElementById("email-field-wrap");
-            const uidInput = document.getElementById("uid-input");
-            const nameInput = document.getElementById("player-name-input");
-            const emailInput = document.getElementById("redeem-email-input");
-            const uidErrEl = document.getElementById("uid-error");
-            const nameErrEl = document.getElementById("player-name-error");
-            const emailErrEl = document.getElementById("redeem-email-error");
-
-            if (uidWrap) uidWrap.classList.toggle("hidden", isRedeem);
-            if (nameWrap) nameWrap.classList.toggle("hidden", isRedeem);
-            if (emailWrap) emailWrap.classList.toggle("hidden", !isRedeem);
-
-            if (isRedeem) {
-                uidErrEl?.classList.add("hidden");
-                nameErrEl?.classList.add("hidden");
-                uidInput?.classList.remove("shake");
-                nameInput?.classList.remove("shake");
+        function renderBar() {
+            const p = state.selectedPack;
+            document.getElementById('bar-pack-name').textContent = p.name;
+            document.getElementById('bar-price').textContent = `₹${p.price}`;
+            document.getElementById('bar-mrp').textContent = `₹${p.mrp}`;
+            document.getElementById('bar-art').innerHTML = `<i class="fa-solid ${p.icon} text-amber-300"></i>`;
+            const stockEl = document.getElementById('bar-stock');
+            if (p.cat === 'redeem') {
+                const left = getUnusedCount(p.denom);
+                stockEl.textContent = left > 0 ? `${left} codes ready` : 'Out of stock';
+                stockEl.className = left > 0
+                    ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold'
+                    : 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold';
             } else {
-                emailErrEl?.classList.add("hidden");
-                emailInput?.classList.remove("shake");
+                stockEl.textContent = 'UID Direct';
+                stockEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold';
             }
-        }
-        function validatePlayerDetails() {
-            const emailEl = document.getElementById("redeem-email-input");
-            const emailErr = document.getElementById("redeem-email-error");
-            uidErr.classList.add("hidden");
-            nameErr.classList.add("hidden");
-            emailErr?.classList.add("hidden");
-            uidEl.classList.remove("shake");
-            nameEl.classList.remove("shake");
-            emailEl?.classList.remove("shake");
-
-            if (isRedeemPack()) {
-                const email = (emailEl?.value || "").trim();
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-                    triggerShake(emailEl, emailErr, "Redeem Code भेजने के लिए सही Email ID डालें");
-                    return null;
-                }
-                return { uid: "REDEEM_CODE", name: "", email };
-            }
-
-            const uid = (uidEl.value || "").replace(/\D/g, "").trim();
-            const name = (nameEl.value || "").trim();
-            uidEl.value = uid;
-
-            if (!/^\d{7,12}$/.test(uid)) {
-                triggerShake(uidEl, uidErr, "पहले सही 7–12 अंकों का Free Fire UID डालें");
-                return null;
-            }
-            if (name.length < 2) {
-                triggerShake(nameEl, nameErr, "पहले अपना In-Game Player Name डालें (कम से कम 2 अक्षर)");
-                return null;
-            }
-            return { uid, name, email: "" };
+            document.getElementById('order-count-badge').textContent = state.orders.length;
         }
 
-        function closeCheckoutModal() {
-            coModal.classList.add("hidden");
-            coModal.classList.remove("flex");
-            const qrImg = document.getElementById("co-qr-img");
-            if (qrImg) qrImg.removeAttribute("src");
-            document.getElementById("upi-intent-link").removeAttribute("href");
-        }
+        function openCheckout() {
+            const p = state.selectedPack;
+            const uid = document.getElementById('uid-input').value.trim();
+            const name = document.getElementById('player-name-input').value.trim();
+            const email = document.getElementById('redeem-email-input').value.trim();
 
-        closeCheckoutModal();
-
-        document.getElementById("checkout-btn").addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const details = validatePlayerDetails();
-            if (!details) {
-                closeCheckoutModal();
-                (isRedeemPack() ? document.getElementById("redeem-email-input") : document.getElementById("uid-input"))?.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (p.cat === 'redeem' && (!email || !email.includes('@'))) {
+                document.getElementById('redeem-email-input').classList.add('shake');
+                setTimeout(() => document.getElementById('redeem-email-input').classList.remove('shake'), 400);
+                toast('Redeem Code के लिए सही Email ID डालें', 'error');
+                return;
+            }
+            if (p.cat !== 'redeem' && !/^\d{7,12}$/.test(uid)) {
+                document.getElementById('uid-input').classList.add('shake');
+                setTimeout(() => document.getElementById('uid-input').classList.remove('shake'), 400);
+                toast('7–12 अंकों की Free Fire UID डालें', 'error');
                 return;
             }
 
-            if (!selectedPack) { showToast("कृपया पहले कोई पैक चुनें", "error"); return; }
-            const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiPayeeName)}&am=${encodeURIComponent(String(selectedPack.price))}&cu=INR`;
-            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(upiUrl)}`;
-            document.getElementById("co-summary").textContent = `${selectedPack.name} — ₹${selectedPack.price}`;
-            document.getElementById("co-player").textContent = requiresPlayerDetails()
-                ? `UID: ${details.uid} • Name: ${details.name}`
-                : `Redeem Code • Email: ${details.email}`;
-            document.getElementById("co-upi-id").textContent = upiId;
-            document.getElementById("upi-intent-link").href = upiUrl;
-            const qrEl = document.getElementById("co-qr-img"); qrEl.style.display = ""; qrEl.src = qrApiUrl;
-            document.getElementById("co-qr-caption").textContent = `स्कैन करते ही ₹${selectedPack.price} अपने आप भर जाएगा (Direct to ${upiId})`;
-            coModal.classList.remove("hidden");
-            coModal.classList.add("flex");
-        }, true);
+            document.getElementById('co-summary').textContent = `${p.name} — ₹${p.price}`;
+            document.getElementById('co-player').textContent = p.cat === 'redeem'
+                ? `Email: ${email}${uid ? ` • UID: ${uid}` : ''}`
+                : `UID: ${uid} • Name: ${name || 'Player'}`;
 
-        document.getElementById("close-checkout").onclick = closeCheckoutModal;
-
-        document.getElementById("copy-upi-btn").onclick = async () => {
-            try {
-                await navigator.clipboard.writeText(upiId);
-                showToast(`UPI ID कॉपी हो गया: ${upiId}`, "success");
-            } catch {
-                showToast(`UPI ID: ${upiId}`, "info");
+            const stockNote = document.getElementById('co-stock-note');
+            if (p.cat === 'redeem') {
+                const left = getUnusedCount(p.denom);
+                stockNote.textContent = left > 0
+                    ? `₹${p.denom} Vault में ${left} one-time code उपलब्ध है (Approve पर 1 code lock होगा)।`
+                    : `चेतावनी: ₹${p.denom} Vault में अभी stock 0 है — Admin में codes डालें।`;
+            } else {
+                stockNote.textContent = 'Direct UID Top-Up Order';
             }
-        };
 
-        // Screenshot auto-compress
-        document.getElementById("ss-input").onchange = (e) => {
+            const upiUri = `upi://pay?pa=${encodeURIComponent(state.config.upiId)}&pn=${encodeURIComponent(state.config.upiName)}&am=${p.price}&cu=INR`;
+            document.getElementById('co-upi-text').textContent = state.config.upiId;
+            document.getElementById('co-upi-intent').href = upiUri;
+            document.getElementById('co-qr-img').style.display = 'block';
+            document.getElementById('co-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function submitOrder() {
+            const utr = document.getElementById('utr-input').value.trim();
+            if (!/^\d{12}$/.test(utr)) {
+                toast('कृपया सही 12-digit UTR नंबर डालें', 'error');
+                return;
+            }
+            const p = state.selectedPack;
+            const order = {
+                id: 'ORD-' + Date.now().toString().slice(-6),
+                packId: p.id,
+                packName: p.name,
+                cat: p.cat,
+                denom: p.denom || null,
+                amount: p.price,
+                uid: document.getElementById('uid-input').value.trim(),
+                playerName: document.getElementById('player-name-input').value.trim(),
+                email: document.getElementById('redeem-email-input').value.trim(),
+                utr,
+                screenshot: state.pendingScreenshot || '',
+                status: 'pending',
+                deliveredCode: null,
+                createdAt: new Date().toLocaleString('en-IN')
+            };
+            state.orders.unshift(order);
+            state.pendingScreenshot = '';
+            document.getElementById('utr-input').value = '';
+            document.getElementById('ss-input').value = '';
+            saveAll();
+            renderBar();
+            closeModal('checkout-modal');
+            toast('ऑर्डर सबमिट हो गया! Admin approve करते ही code मिलेगा।');
+            openOrders();
+        }
+
+        function consumeOneTimeCode(denom, orderId) {
+            const key = String(denom);
+            const list = state.vault[key] || [];
+            const idx = list.findIndex(entry => !entry.used);
+            if (idx === -1) return null;
+            list[idx].used = true;
+            list[idx].orderId = orderId;
+            list[idx].usedAt = new Date().toLocaleString('en-IN');
+            state.vault[key] = list;
+            return list[idx].code;
+        }
+
+        function openOrders() {
+            const box = document.getElementById('orders-list');
+            if (!state.orders.length) {
+                box.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">अभी कोई ऑर्डर नहीं है।</p>`;
+            } else {
+                box.innerHTML = state.orders.map(o => {
+                    const badge = o.status === 'approved'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : o.status === 'rejected'
+                            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                    const codeBox = o.deliveredCode
+                        ? `<div class="mt-2 p-3 rounded-xl bg-emerald-950/70 border border-emerald-400/40 flex items-center justify-between gap-2">
+                               <div>
+                                   <p class="text-[10px] uppercase text-emerald-300 font-bold">Your One-Time Redeem Code</p>
+                                   <p class="font-mono text-sm font-extrabold text-white tracking-wider">${o.deliveredCode}</p>
+                               </div>
+                               <button type="button" onclick="navigator.clipboard.writeText('${o.deliveredCode}');alert('Code copied!')" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold">Copy</button>
+                           </div>`
+                        : '';
+                    return `
+                        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-1.5 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono font-bold text-white">${o.id} • ${o.packName}</span>
+                                <span class="px-2.5 py-0.5 rounded-full border font-bold uppercase ${badge}">${o.status}</span>
+                            </div>
+                            <p class="text-slate-400">₹${o.amount} • UTR: <span class="font-mono text-slate-200">${o.utr}</span> • ${o.createdAt}</p>
+                            ${o.email ? `<p class="text-slate-400">Email: ${o.email}</p>` : ''}
+                            ${codeBox}
+                        </div>
+                    `;
+                }).join('');
+            }
+            const modal = document.getElementById('orders-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openAdmin() {
+            const authed = sessionStorage.getItem(STORAGE_KEYS.adminAuthed) === '1';
+            if (!authed) {
+                const pin = prompt('Admin PIN डालें (Default: 1234):');
+                if (pin !== state.config.adminPin) {
+                    toast('गलत Admin PIN', 'error');
+                    return;
+                }
+                sessionStorage.setItem(STORAGE_KEYS.adminAuthed, '1');
+            }
+            document.getElementById('cfg-upi-id').value = state.config.upiId;
+            document.getElementById('cfg-upi-name').value = state.config.upiName;
+            renderAdminOrders();
+            renderVault();
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderAdminOrders() {
+            const box = document.getElementById('admin-tab-orders');
+            if (!state.orders.length) {
+                box.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">कोई ऑर्डर नहीं है।</p>`;
+                return;
+            }
+            box.innerHTML = state.orders.map(o => `
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                    <div class="space-y-0.5">
+                        <p class="font-bold text-white">${o.id} — ${o.packName} (₹${o.amount}) <span class="text-amber-300">[${o.status}]</span></p>
+                        <p class="font-mono text-slate-400">UTR: ${o.utr} ${o.email ? `• ${o.email}` : ''} ${o.uid ? `• UID: ${o.uid}` : ''}</p>
+                        ${o.deliveredCode ? `<p class="font-mono text-emerald-300">Delivered Code: ${o.deliveredCode}</p>` : ''}
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        ${o.status === 'pending' ? `
+                            <button type="button" data-approve="${o.id}" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">Approve &amp; Send Code</button>
+                            <button type="button" data-reject="${o.id}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">Reject</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            box.querySelectorAll('[data-approve]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const order = state.orders.find(x => x.id === btn.dataset.approve);
+                    if (!order) return;
+                    if (order.cat === 'redeem') {
+                        const code = consumeOneTimeCode(order.denom, order.id);
+                        if (!code) {
+                            toast(`₹${order.denom} Vault में unused code खत्म हो गया है! पहले stock डालें।`, 'error');
+                            return;
+                        }
+                        order.deliveredCode = code;
+                    }
+                    order.status = 'approved';
+                    saveAll();
+                    renderPacks();
+                    renderBar();
+                    renderAdminOrders();
+                    renderVault();
+                    toast(`Order ${order.id} approved${order.deliveredCode ? ` • Code: ${order.deliveredCode}` : ''}`);
+                });
+            });
+
+            box.querySelectorAll('[data-reject]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const order = state.orders.find(x => x.id === btn.dataset.reject);
+                    if (!order) return;
+                    order.status = 'rejected';
+                    saveAll();
+                    renderAdminOrders();
+                    toast(`Order ${order.id} rejected`);
+                });
+            });
+        }
+
+        function renderVault() {
+            const denoms = Object.keys(state.vault).sort((a, b) => Number(a) - Number(b));
+            if (!denoms.includes(state.activeDenom)) state.activeDenom = denoms[0] || '80';
+
+            document.getElementById('denom-tabs').innerHTML = denoms.map(d => {
+                const active = d === state.activeDenom ? 'tab-active' : 'bg-slate-800 hover:bg-slate-700';
+                const left = getUnusedCount(d);
+                return `<button type="button" data-denom="${d}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${active}">₹${d} (${left})</button>`;
+            }).join('');
+
+            document.querySelectorAll('[data-denom]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeDenom = btn.dataset.denom;
+                    renderVault();
+                });
+            });
+
+            const list = state.vault[state.activeDenom] || [];
+            const unused = list.filter(x => !x.used);
+            const used = list.filter(x => x.used);
+
+            document.getElementById('vault-section-title').textContent = `₹${state.activeDenom} Redeem Code Stock`;
+            document.getElementById('vault-unused-count').textContent = `Unused: ${unused.length}`;
+            document.getElementById('vault-used-count').textContent = `Used: ${used.length}`;
+
+            document.getElementById('vault-unused-list').innerHTML = unused.length
+                ? unused.map(x => `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-500/20 text-emerald-200">${x.code}</div>`).join('')
+                : `<p class="text-slate-500">कोई unused code नहीं है।</p>`;
+
+            document.getElementById('vault-used-list').innerHTML = used.length
+                ? used.map(x => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 flex justify-between"><span>${x.code}</span><span>${x.orderId || ''}</span></div>`).join('')
+                : `<p class="text-slate-500">अभी कोई code इस्तेमाल नहीं हुआ।</p>`;
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Event wiring
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700');
+                btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-bold tab-active';
+                state.cat = btn.dataset.cat;
+                renderPacks();
+            });
+        });
+
+        document.getElementById('pack-search').addEventListener('input', e => { state.search = e.target.value; renderPacks(); });
+        document.getElementById('pack-sort').addEventListener('change', e => { state.sort = e.target.value; renderPacks(); });
+        document.getElementById('checkout-btn').addEventListener('click', openCheckout);
+        document.getElementById('close-checkout').addEventListener('click', () => closeModal('checkout-modal'));
+        document.getElementById('submit-order-btn').addEventListener('click', submitOrder);
+        document.getElementById('copy-upi-btn').addEventListener('click', () => {
+            navigator.clipboard.writeText(state.config.upiId);
+            toast('UPI ID copied!');
+        });
+        document.getElementById('ss-input').addEventListener('change', e => {
             const file = e.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = () => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement("canvas");
-                    const maxW = 640;
-                    const scale = Math.min(1, maxW / img.width);
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
-                    if (dataUrl.length > 500000) { showToast("स्क्रीनशॉट बहुत बड़ा है, छोटा इमेज चुनें", "error"); return; }
-                    currentScreenshotData = dataUrl;
-                    const prev = document.getElementById("ss-preview");
-                    prev.src = currentScreenshotData;
-                    prev.classList.remove("hidden");
-                    document.getElementById("ss-label").textContent = "स्क्रीनशॉट जुड़ गया ✓";
-                };
-                img.src = String(reader.result || "");
-            };
+            reader.onload = () => { state.pendingScreenshot = String(reader.result || ''); };
             reader.readAsDataURL(file);
-        };
-
-        document.getElementById("submit-order-btn").onclick = async () => {
-            const details = validatePlayerDetails();
-            if (!details) return;
-            const utr = document.getElementById("utr-input").value.trim();
-            if (!/^\d{12}$/.test(utr)) return showToast("कृपया सही 12 अंकों का UTR / Ref नंबर डालें", "error");
-            if (allOrders.some(o => String(o.utr || "").trim() === utr)) return showToast("यह UTR नंबर पहले ही इस्तेमाल हो चुका है", "error");
-            const isRedeemOrder = isRedeemPack();
-            const rec = {
-                pack: selectedPack.name,
-                amount: selectedPack.price,
-                deliveryType: isRedeemOrder ? "email" : "uid",
-                uid: isRedeemOrder ? "REDEEM_CODE" : details.uid,
-                playerName: isRedeemOrder ? "" : details.name,
-                email: isRedeemOrder ? (details.email || "") : "",
-                utr,
-                screenshot: currentScreenshotData,
-                clientKey,
-                status: "pending",
-                createdAt: Date.now()
-            };
-            let id = "local_" + Date.now();
-            if (db) { try { const ref = await addDoc(collection(db, "orders"), { ...rec, ts: serverTimestamp() }); id = ref.id; } catch (e) { console.error("Order cloud save failed:", e); showToast("Order local mein save hua (Cloud check karein)", "info"); } }
-            myOrderIds.add(id);
-            localStorage.setItem("ff_my_order_ids", JSON.stringify([...myOrderIds]));
-            allOrders.unshift({ id, ...rec });
-            localStorage.setItem("ff_orders_clean", JSON.stringify(allOrders));
-            renderOrders();
-            document.getElementById("utr-input").value = "";
-            currentScreenshotData = "";
-            document.getElementById("ss-input").value = "";
-            document.getElementById("ss-preview").classList.add("hidden");
-            document.getElementById("ss-label").textContent = "स्क्रीनशॉट चुनें (Auto-Compress)";
-            coModal.classList.add("hidden"); coModal.classList.remove("flex");
-            showToast("ऑर्डर सफलतापूर्वक सबमिट हो गया!", "success");
-        };
-
-        const ordModal = document.getElementById("orders-modal");
-        document.getElementById("orders-btn").onclick = () => { renderOrders(); ordModal.classList.remove("hidden"); ordModal.classList.add("flex"); };
-        document.getElementById("close-orders").onclick = () => { ordModal.classList.add("hidden"); ordModal.classList.remove("flex"); };
-
-        const supModal = document.getElementById("support-modal");
-        const openSup = () => { supModal.classList.remove("hidden"); supModal.classList.add("flex"); };
-        document.getElementById("support-btn").onclick = openSup;
-        document.getElementById("support-fab").onclick = openSup;
-        document.getElementById("close-support").onclick = () => { supModal.classList.add("hidden"); supModal.classList.remove("flex"); };
-
-        const admModal = document.getElementById("admin-modal");
-        const pinModal = document.getElementById("admin-pin-modal");
-        document.getElementById("admin-btn").onclick = () => {
-            if (adminUnlocked) { admModal.classList.remove("hidden"); admModal.classList.add("flex"); return; }
-            pinModal.classList.remove("hidden"); pinModal.classList.add("flex");
-        };
-        document.getElementById("close-admin-pin").onclick = () => { pinModal.classList.add("hidden"); pinModal.classList.remove("flex"); };
-        document.getElementById("submit-admin-pin-btn").onclick = () => {
-            if (document.getElementById("admin-pin-input").value.trim() !== "Bittu@9918") return document.getElementById("admin-pin-error").classList.remove("hidden");
-            adminUnlocked = true;
-            pinModal.classList.add("hidden"); pinModal.classList.remove("flex");
-            document.getElementById("admin-upi-id").value = upiId;
-            document.getElementById("admin-payee-name").value = upiPayeeName;
-            renderOrders();
-            renderAdminPacks();
-            admModal.classList.remove("hidden"); admModal.classList.add("flex");
-        };
-        document.getElementById("close-admin").onclick = () => { admModal.classList.add("hidden"); admModal.classList.remove("flex"); };
-        document.getElementById("save-upi-btn").onclick = async () => {
-            const v = document.getElementById("admin-upi-id").value.trim();
-            const pName = (document.getElementById("admin-payee-name").value || "").trim() || "Bhart";
-            if (!v) return showToast("सही UPI ID डालें", "error");
-            upiId = v;
-            upiPayeeName = pName;
-            localStorage.setItem("ff_upi_clean", upiId);
-            localStorage.setItem("ff_upi_payee", upiPayeeName);
-            document.getElementById("co-upi-id").textContent = upiId;
-            if (db) {
-                try {
-                    await setDoc(doc(db, "settings", "store"), { upiId, payeeName: upiPayeeName, updatedAt: serverTimestamp() }, { merge: true });
-                    showToast("UPI सब users के लिए live sync हो गया!", "success");
-                    return;
-                } catch (e) {
-                    console.error("UPI sync failed:", e);
-                    showToast(`UPI local में सेव हुआ, cloud sync failed (${e?.code || "error"})`, "error");
-                    return;
-                }
-            }
-            showToast("UPI local में सेव हुआ (Cloud check करें)", "info");
-        };
-
-        const CAT_GLOW = {
-            membership: "rgba(251, 191, 36, 0.34)",
-            diamond: "rgba(56, 189, 248, 0.34)",
-            redeem: "rgba(52, 211, 153, 0.34)"
-        };
-
-        function savePacks() {
-            localStorage.setItem("ff_packs_pro", JSON.stringify(packs));
-            if (!packs.some(p => p.id === selectedPack.id)) {
-                selectedPack = packs[0] || { id: "custom_default", name: "Custom Pack", price: 50, mrp: 60, cat: "diamond", tag: "NEW", glow: CAT_GLOW.diamond };
-            } else {
-                selectedPack = packs.find(p => p.id === selectedPack.id);
-            }
-            renderBar();
-            renderPacks();
-            renderAdminPacks();
-        }
-
-        function resetPkgForm() {
-            document.getElementById("pkg-id").value = "";
-            document.getElementById("pkg-name").value = "";
-            document.getElementById("pkg-price").value = "";
-            document.getElementById("pkg-mrp").value = "";
-            document.getElementById("pkg-cat").value = "membership";
-            document.getElementById("pkg-tag").value = "";
-            document.getElementById("pkg-submit-btn").textContent = "Add Package";
-            document.getElementById("pkg-cancel-btn").classList.add("hidden");
-        }
-
-        function renderAdminPacks() {
-            const box = document.getElementById("admin-packs-list");
-            if (!box) return;
-            box.innerHTML = packs.length
-                ? packs.map(p => `
-                    <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 text-xs">
-                        <div class="min-w-0">
-                            <p class="font-bold text-white truncate">${escHtml(p.name)} <span class="text-[10px] text-amber-300 font-normal">[${escHtml(p.cat)}]</span></p>
-                            <p class="text-slate-400 font-mono">₹${p.price} <span class="line-through">₹${p.mrp || ""}</span> • Tag: ${p.tag || "-"}</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" data-edit="${p.id}" class="pkg-edit px-2.5 py-1 rounded bg-sky-500 text-slate-950 font-bold">Edit</button>
-                            <button type="button" data-del="${p.id}" class="pkg-del px-2.5 py-1 rounded bg-rose-500 text-white font-bold">Delete</button>
-                        </div>
-                    </div>
-                `).join("")
-                : `<p class="text-xs text-slate-400">कोई package नहीं है। ऊपर से नया package जोड़ें।</p>`;
-
-            box.querySelectorAll(".pkg-edit").forEach(btn => {
-                btn.onclick = () => {
-                    const p = packs.find(x => x.id === btn.dataset.edit);
-                    if (!p) return;
-                    document.getElementById("pkg-id").value = p.id;
-                    document.getElementById("pkg-name").value = p.name;
-                    document.getElementById("pkg-price").value = p.price;
-                    document.getElementById("pkg-mrp").value = p.mrp || "";
-                    document.getElementById("pkg-cat").value = p.cat || "diamond";
-                    document.getElementById("pkg-tag").value = p.tag || "";
-                    document.getElementById("pkg-submit-btn").textContent = "Update Package";
-                    document.getElementById("pkg-cancel-btn").classList.remove("hidden");
-                };
-            });
-
-            box.querySelectorAll(".pkg-del").forEach(btn => {
-                btn.onclick = async () => {
-                    if (packs.length <= 1) return showToast("कम से कम 1 package रहना ज़रूरी है", "error");
-                    const delId = btn.dataset.del;
-                    packs = packs.filter(x => x.id !== delId);
-                    savePacks();
-                    let synced = false;
-                    if (db) {
-                        try { await deleteDoc(doc(db, "packages", delId)); synced = true; } catch (e) { console.error("Delete sync failed:", e); }
-                    }
-                    showToast(synced ? "Package delete हो गया (live sync)!" : "Package local में delete हुआ (cloud sync pending)", synced ? "success" : "info");
-                };
-            });
-        }
-
-        document.getElementById("pkg-cancel-btn").onclick = resetPkgForm;
-        document.getElementById("reset-packs-btn").onclick = async () => {
-            packs = DEFAULT_PACKS.map((p, idx) => ({ ...p, order: idx }));
-            resetPkgForm();
-            savePacks();
-            let synced = false;
-            if (db) {
-                try {
-                    for (const p of packs) {
-                        await setDoc(doc(db, "packages", p.id), p, { merge: true });
-                    }
-                    synced = true;
-                } catch (e) { console.error("Reset sync failed:", e); }
-            }
-            showToast(synced ? "Default packages restore और sync हो गए!" : "Default packages local में restore हुए (cloud sync pending)", "info");
-        };
-
-        document.getElementById("pack-form").onsubmit = async (e) => {
-            e.preventDefault();
-            const editId = document.getElementById("pkg-id").value.trim();
-            const name = document.getElementById("pkg-name").value.trim();
-            const price = Number(document.getElementById("pkg-price").value);
-            const mrpRaw = Number(document.getElementById("pkg-mrp").value);
-            const cat = document.getElementById("pkg-cat").value;
-            const tag = document.getElementById("pkg-tag").value.trim() || (cat === "membership" ? "HOT" : "SAVE");
-
-            if (!name || !Number.isFinite(price) || price <= 0) {
-                return showToast("Package Name और सही Price डालें", "error");
-            }
-            const mrp = mrpRaw > price ? mrpRaw : Math.round(price * 1.2);
-
-            if (editId) {
-                let updatedPack = null;
-                packs = packs.map(p => {
-                    if (p.id === editId) {
-                        updatedPack = { ...p, name, price, mrp, cat, tag, glow: CAT_GLOW[cat] || p.glow };
-                        return updatedPack;
-                    }
-                    return p;
-                });
-                let synced = false;
-                if (db && updatedPack) {
-                    try { await setDoc(doc(db, "packages", editId), updatedPack, { merge: true }); synced = true; } catch (e) { console.error("Update sync failed:", e); }
-                }
-                showToast(synced ? "Package update और live sync हो गया!" : "Package local में update हुआ (cloud sync pending)", synced ? "success" : "info");
-            } else {
-                const newPack = {
-                    id: "pkg_" + Date.now(),
-                    name,
-                    price,
-                    mrp,
-                    cat,
-                    tag,
-                    order: 0,
-                    glow: CAT_GLOW[cat] || CAT_GLOW.diamond
-                };
-                packs.unshift(newPack);
-                selectedPack = newPack;
-                let synced = false;
-                if (db) {
-                    try { await setDoc(doc(db, "packages", newPack.id), newPack, { merge: true }); synced = true; } catch (e) { console.error("Add sync failed:", e); }
-                }
-                showToast(synced ? "नया package add और live sync हो गया!" : "नया package local में add हुआ (cloud sync pending)", synced ? "success" : "info");
-            }
-            resetPkgForm();
-            savePacks();
-        };
-
-        document.querySelectorAll(".cat-btn").forEach(b => b.onclick = () => {
-            activeCat = b.dataset.cat;
-            document.querySelectorAll(".cat-btn").forEach(x => x.className = x.dataset.cat === activeCat ? "cat-btn px-3 py-1.5 rounded-xl text-xs font-bold tab-active" : "cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700");
-            renderPacks();
         });
-        document.getElementById("pack-search").oninput = (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderPacks(); };
-        document.getElementById("pack-sort").onchange = (e) => { sortMode = e.target.value; renderPacks(); };
-        document.getElementById("my-order-search").oninput = renderOrders;
 
-        renderBar();
+        document.getElementById('support-btn').addEventListener('click', () => {
+            const m = document.getElementById('support-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        });
+        document.getElementById('close-support').addEventListener('click', () => closeModal('support-modal'));
+        document.getElementById('orders-btn').addEventListener('click', openOrders);
+        document.getElementById('close-orders').addEventListener('click', () => closeModal('orders-modal'));
+        document.getElementById('admin-btn').addEventListener('click', openAdmin);
+        document.getElementById('close-admin').addEventListener('click', () => closeModal('admin-modal'));
+
+        document.querySelectorAll('.admin-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tab').forEach(b => b.className = 'admin-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800');
+                btn.className = 'admin-tab px-4 py-2 rounded-xl text-xs font-extrabold tab-active';
+                const tab = btn.dataset.adminTab;
+                document.getElementById('admin-tab-orders').classList.toggle('hidden', tab !== 'orders');
+                document.getElementById('admin-tab-vault').classList.toggle('hidden', tab !== 'vault');
+                document.getElementById('admin-tab-settings').classList.toggle('hidden', tab !== 'settings');
+            });
+        });
+
+        document.getElementById('add-denom-btn').addEventListener('click', () => {
+            const val = String(parseInt(document.getElementById('new-denom-input').value, 10) || '');
+            if (!val) return;
+            if (!state.vault[val]) state.vault[val] = [];
+            state.activeDenom = val;
+            document.getElementById('new-denom-input').value = '';
+            saveAll();
+            renderVault();
+            toast(`₹${val} सेक्शन बन गया`);
+        });
+
+        document.getElementById('save-vault-codes-btn').addEventListener('click', () => {
+            const raw = document.getElementById('vault-codes-input').value;
+            const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            if (!lines.length) return toast('कम से कम 1 code डालें', 'error');
+            const key = state.activeDenom;
+            state.vault[key] = state.vault[key] || [];
+            const existing = new Set(state.vault[key].map(x => x.code));
+            let added = 0;
+            for (const c of lines) {
+                if (!existing.has(c)) {
+                    state.vault[key].push({ code: c, used: false, orderId: null, usedAt: null });
+                    existing.add(c);
+                    added++;
+                }
+            }
+            document.getElementById('vault-codes-input').value = '';
+            saveAll();
+            renderPacks();
+            renderBar();
+            renderVault();
+            toast(`₹${key} में ${added} नए codes जुड़े`);
+        });
+
+        document.getElementById('clear-used-codes-btn').addEventListener('click', () => {
+            const key = state.activeDenom;
+            state.vault[key] = (state.vault[key] || []).filter(x => !x.used);
+            saveAll();
+            renderVault();
+            toast(`₹${key} के used codes हटा दिए गए`);
+        });
+
+        document.getElementById('save-cfg-btn').addEventListener('click', () => {
+            state.config.upiId = document.getElementById('cfg-upi-id').value.trim() || state.config.upiId;
+            state.config.upiName = document.getElementById('cfg-upi-name').value.trim() || state.config.upiName;
+            saveAll();
+            toast('UPI Settings save हो गईं');
+        });
+
+        updateFormVisibility();
         renderPacks();
-        renderOrders();
+        renderBar();
     </script>
 </body>
 </html>

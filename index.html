@@ -404,6 +404,20 @@
                     <textarea id="cfg-firebase-json" rows="5" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...-default-rtdb.firebaseio.com","projectId":"...","appId":"..."}' class="w-full p-3 rounded-xl bg-slate-100 border border-slate-300 text-xs font-mono"></textarea>
                     <p class="text-[11px] text-slate-600 mt-1">जैसे ही आप valid Firebase config सेव करेंगे, orders और redeem vault क्लाउड Realtime Database में ऑटो-सिंक होंगे।</p>
                 </div>
+                <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-extrabold text-amber-900">Realtime Database Rules (Firebase Console → Realtime Database → Rules में पेस्ट करें)</p>
+                        <button type="button" id="copy-rtdb-rules-btn" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Copy Rules</button>
+                    </div>
+                    <pre id="rtdb-rules-json" class="text-[11px] font-mono bg-white p-2.5 rounded-xl border border-amber-200 overflow-x-auto text-slate-800">{
+  "rules": {
+    "bhart_ff_store": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}</pre>
+                </div>
                 <button type="button" id="save-cfg-btn" class="px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">Save Settings</button>
             </div>
         </div>
@@ -1268,6 +1282,10 @@
             toast(`₹${key} के used codes हटा दिए गए`);
         });
 
+        document.getElementById('copy-rtdb-rules-btn').addEventListener('click', () => {
+            const rulesText = document.getElementById('rtdb-rules-json').textContent.trim();
+            navigator.clipboard.writeText(rulesText).then(() => toast('Realtime Database Rules copy हो गए!')).catch(() => toast('Copy नहीं हो सका', 'error'));
+        });
         document.getElementById('save-cfg-btn').addEventListener('click', async () => {
             state.config.upiId = document.getElementById('cfg-upi-id').value.trim() || state.config.upiId;
             state.config.upiName = document.getElementById('cfg-upi-name').value.trim() || state.config.upiName;

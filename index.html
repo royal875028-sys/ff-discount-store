@@ -66,7 +66,7 @@
     </style>
 </head>
 <body class="min-h-screen pb-28">
-    <div id="toast-box" class="fixed top-16 right-4 z-[60] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
+    <div id="toast-box" class="fixed top-16 right-4 z-[70] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
     <div id="err-box" class="hidden bg-rose-950 border-b border-rose-500/40 text-rose-200 text-xs px-4 py-2 text-center font-mono"></div>
 
     <header class="sticky top-0 z-40 glass border-x-0 border-t-0">
@@ -81,8 +81,8 @@
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30">OFFICIAL</span>
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <button type="button" id="cloud-status-text" title="Retry" class="text-[11px] text-emerald-300 font-semibold truncate text-left hover:underline">Local Vault Ready</button>
+                        <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <button type="button" id="cloud-status-text" title="Sync Status" class="text-[11px] text-amber-300 font-semibold truncate text-left hover:underline">Local Vault Ready</button>
                     </div>
                 </div>
             </div>
@@ -105,13 +105,13 @@
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                 <div class="space-y-2 max-w-2xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">
-                        <i class="fa-solid fa-bolt"></i> Direct UPI Instant Verification • One-Time Redeem Code Vault
+                        <i class="fa-solid fa-bolt"></i> Auto-Fill UPI QR • One-Time Redeem Code Vault
                     </div>
                     <h2 class="gaming-font text-3xl sm:text-5xl font-bold text-white leading-tight">
                         Redeem Codes <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent">Instant Store</span>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-300">
-                        अपना Redeem Code प्लान चुनें, QR / UPI ID से पेमेंट करें और UTR डालें। Approve होते ही एक-बार इस्तेमाल होने वाला Redeem Code सीधे आपके Orders में मिल जाएगा।
+                        अपना Redeem Code प्लान चुनें, QR स्कैन करें (राशि अपने आप भर जाएगी) और UTR डालें। Approve होते ही एक-बार इस्तेमाल होने वाला Redeem Code सीधे आपके Orders में मिल जाएगा।
                     </p>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 lg:w-80 shrink-0 text-center">
@@ -194,17 +194,17 @@
                 <button type="button" id="close-support" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 text-xs text-slate-300 space-y-1.5">
-                <p><b class="text-white">WhatsApp:</b> <span class="font-mono text-emerald-300">+91 9918734186</span></p>
+                <p><b class="text-white">WhatsApp:</b> <span id="sup-wa-text" class="font-mono text-emerald-300">+91 9918734186</span></p>
                 <p><b class="text-white">Telegram:</b> <span class="font-mono text-sky-300">@ffdiscountstore_support</span></p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
-                <a href="https://wa.me/919918734186" target="_blank" rel="noopener" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">WhatsApp</a>
+                <a id="sup-wa-link" href="https://wa.me/919918734186" target="_blank" rel="noopener" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">WhatsApp</a>
                 <a href="https://t.me/ffdiscountstore_support" target="_blank" rel="noopener" class="py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">Telegram</a>
             </div>
         </div>
     </div>
 
-    <!-- Checkout Modal -->
+    <!-- Checkout Modal (Auto-Fill Amount QR) -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
         <div class="glass w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3.5">
             <div class="flex justify-between items-center">
@@ -221,7 +221,7 @@
                     <div class="p-2.5 bg-white rounded-2xl shadow-md">
                         <img id="co-qr-img" src="" alt="Auto-Fill UPI QR Code" class="w-44 h-44 object-contain" onerror="this.style.display='none'">
                     </div>
-                    <p class="text-[11px] text-slate-400">QR स्कैन करें या नीचे UPI ID कॉपी करके भुगतान करें</p>
+                    <p class="text-[11px] text-emerald-300 font-semibold text-center">QR स्कैन करते ही अमाउंट अपने आप भर जाएगा — बस Pay दबाएँ</p>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 bg-slate-900 px-3 py-2 rounded-xl border border-slate-700">
@@ -256,13 +256,44 @@
         </div>
     </div>
 
+    <!-- Custom Admin Login Modal (Pro UI, no browser prompt) -->
+    <div id="admin-login-modal" class="fixed inset-0 z-[55] hidden bg-black/85 items-center justify-center p-4">
+        <div class="glass w-full max-w-sm rounded-3xl p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="gaming-font text-xl font-bold text-white leading-none">Admin Sign In</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Bhart FF Store Control Panel</p>
+                    </div>
+                </div>
+                <button type="button" id="close-admin-login" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-2">
+                <label for="admin-pass-input" class="block text-xs font-semibold text-slate-300">Admin Password</label>
+                <div class="relative">
+                    <input id="admin-pass-input" type="password" placeholder="Enter password" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-sm font-mono">
+                    <button type="button" id="toggle-admin-pass" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-xs">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+                <p id="admin-login-err" class="hidden text-xs text-rose-400 font-semibold"></p>
+            </div>
+            <button type="button" id="admin-login-submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm">
+                Sign In
+            </button>
+        </div>
+    </div>
+
     <!-- Admin Panel Modal -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/85 items-center justify-center p-4">
         <div class="glass w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl p-5 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <div>
                     <h3 class="gaming-font text-2xl font-bold text-amber-400">Admin Control &amp; Redeem Vault</h3>
-                    <p class="text-xs text-slate-400">Denomination-wise codes डालें — approve करते ही 1-time code deliver होगा</p>
+                    <p class="text-xs text-slate-400">किसी भी ₹ अमाउंट का सेक्शन बनाएँ, codes डालें और Firebase sync सेट करें</p>
                 </div>
                 <button type="button" id="close-admin" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -270,7 +301,7 @@
             <div class="flex flex-wrap gap-2">
                 <button type="button" data-admin-tab="orders" class="admin-tab px-4 py-2 rounded-xl text-xs font-extrabold tab-active">Orders</button>
                 <button type="button" data-admin-tab="vault" class="admin-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800">Redeem Code Vault (By Amount)</button>
-                <button type="button" data-admin-tab="settings" class="admin-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800">UPI Settings</button>
+                <button type="button" data-admin-tab="settings" class="admin-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800">UPI / Support / Firebase</button>
             </div>
 
             <!-- Admin Tab 1: Orders -->
@@ -280,9 +311,10 @@
             <div id="admin-tab-vault" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div id="denom-tabs" class="flex flex-wrap gap-1.5"></div>
-                    <div class="flex gap-2">
-                        <input id="new-denom-input" type="number" min="1" placeholder="New ₹ (e.g. 250)" class="w-32 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none">
-                        <button type="button" id="add-denom-btn" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">+ Section</button>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input id="new-denom-input" type="number" min="1" placeholder="Face ₹ (e.g. 250)" class="w-32 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none">
+                        <input id="new-price-input" type="number" min="1" placeholder="Sell ₹ (optional)" class="w-32 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs outline-none">
+                        <button type="button" id="add-denom-btn" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">+ Add Pack &amp; Section</button>
                     </div>
                 </div>
 
@@ -315,10 +347,25 @@
 
             <!-- Admin Tab 3: Settings -->
             <div id="admin-tab-settings" class="hidden rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
-                <label class="block text-xs text-slate-400">UPI ID</label>
-                <input id="cfg-upi-id" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
-                <label class="block text-xs text-slate-400">Payee Name</label>
-                <input id="cfg-upi-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">UPI ID</label>
+                        <input id="cfg-upi-id" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Payee Name</label>
+                        <input id="cfg-upi-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Customer Support WhatsApp No. (Digits only, e.g. 9918734186)</label>
+                    <input id="cfg-support-no" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Firebase Config JSON (Optional — अपने पुराने HTML से Firebase config यहाँ paste करें)</label>
+                    <textarea id="cfg-firebase-json" rows="5" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...-default-rtdb.firebaseio.com","projectId":"...","appId":"..."}' class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">जैसे ही आप valid Firebase config सेव करेंगे, orders और redeem vault क्लाउड Realtime Database में ऑटो-सिंक होंगे।</p>
+                </div>
                 <button type="button" id="save-cfg-btn" class="px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">Save Settings</button>
             </div>
         </div>
@@ -326,13 +373,14 @@
 
     <script>
         const STORAGE_KEYS = {
-            orders: 'bhart_ff_orders_v2',
-            vault: 'bhart_ff_redeem_vault_v2',
-            config: 'bhart_ff_config_v2',
-            adminAuthed: 'bhart_ff_admin_auth_v2'
+            orders: 'bhart_ff_orders_v3',
+            vault: 'bhart_ff_redeem_vault_v3',
+            packs: 'bhart_ff_packs_v3',
+            config: 'bhart_ff_config_v3',
+            adminAuthed: 'bhart_ff_admin_auth_v3'
         };
 
-        const PACKS = [
+        const DEFAULT_PACKS = [
             { id: 'rc-10', name: '₹10 Redeem Code', denom: 10, price: 12, mrp: 15, glow: 'rgba(52,211,153,0.32)', icon: 'fa-ticket' },
             { id: 'rc-29', name: '₹29 Redeem Code', denom: 29, price: 32, mrp: 39, glow: 'rgba(56,189,248,0.32)', icon: 'fa-ticket' },
             { id: 'rc-80', name: '₹80 Redeem Code', denom: 80, price: 80, mrp: 89, glow: 'rgba(245,158,11,0.35)', icon: 'fa-ticket' },
@@ -341,12 +389,25 @@
             { id: 'rc-500', name: '₹500 Redeem Code', denom: 500, price: 475, mrp: 520, glow: 'rgba(251,191,36,0.38)', icon: 'fa-crown' }
         ];
 
-        const DEFAULT_CONFIG = { upiId: 'bhartff@upi', upiName: 'Bhart FF Store', adminPin: 'Bittu@9918' };
+        const DEFAULT_CONFIG = {
+            upiId: '8750049656@fam',
+            upiName: 'Bhart FF Store',
+            supportNo: '9918734186',
+            adminPin: 'Bittu@9918',
+            firebaseConfigRaw: `{
+  "apiKey": "AIzaSyDFZCRNhOHRhYztKoQj6TS7bLxiwrevMXU",
+  "authDomain": "ff-discount-store-59e3b.firebaseapp.com",
+  "databaseURL": "https://ff-discount-store-59e3b-default-rtdb.firebaseio.com",
+  "projectId": "ff-discount-store-59e3b",
+  "storageBucket": "ff-discount-store-59e3b.firebasestorage.app",
+  "messagingSenderId": "1093181350113",
+  "appId": "1:1093181350113:web:4889aa835553aadb7817a0",
+  "measurementId": "G-MM7B62RES9"
+}`
+        };
+
         const DEFAULT_VAULT = {
-            '10': [
-                { code: 'DEMO-RC10-A1B2', used: false, orderId: null, usedAt: null },
-                { code: 'DEMO-RC10-C3D4', used: false, orderId: null, usedAt: null }
-            ],
+            '10': [{ code: 'DEMO-RC10-A1B2', used: false, orderId: null, usedAt: null }],
             '29': [{ code: 'DEMO-RC29-E5F6', used: false, orderId: null, usedAt: null }],
             '80': [{ code: 'DEMO-RC80-G7H8', used: false, orderId: null, usedAt: null }],
             '100': [],
@@ -357,15 +418,18 @@
         let state = {
             search: '',
             sort: 'default',
-            selectedPack: PACKS[2], // ₹80 Redeem Code default
+            packs: loadJson(STORAGE_KEYS.packs, DEFAULT_PACKS),
+            selectedPack: null,
             activeDenom: '80',
             orders: loadJson(STORAGE_KEYS.orders, []),
             vault: loadJson(STORAGE_KEYS.vault, DEFAULT_VAULT),
-            config: loadJson(STORAGE_KEYS.config, DEFAULT_CONFIG),
+            config: { ...DEFAULT_CONFIG, ...loadJson(STORAGE_KEYS.config, DEFAULT_CONFIG) },
             pendingScreenshot: ''
         };
-        // Ensure adminPin is synced to updated password
         state.config.adminPin = 'Bittu@9918';
+        state.selectedPack = state.packs[2] || state.packs[0];
+
+        let firebaseDb = null;
 
         function loadJson(key, fallback) {
             try {
@@ -375,10 +439,85 @@
                 return structuredClone(fallback);
             }
         }
+
+        function setCloudStatus(text, ok = false) {
+            const dot = document.getElementById('status-dot');
+            const label = document.getElementById('cloud-status-text');
+            label.textContent = text;
+            dot.className = ok ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+            label.className = ok
+                ? 'text-[11px] text-emerald-300 font-semibold truncate text-left hover:underline'
+                : 'text-[11px] text-amber-300 font-semibold truncate text-left hover:underline';
+        }
+
         function saveAll() {
             localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
             localStorage.setItem(STORAGE_KEYS.vault, JSON.stringify(state.vault));
+            localStorage.setItem(STORAGE_KEYS.packs, JSON.stringify(state.packs));
             localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(state.config));
+            if (firebaseDb) {
+                firebaseDb.ref('bhart_ff_store').set({
+                    orders: state.orders,
+                    vault: state.vault,
+                    packs: state.packs,
+                    upiId: state.config.upiId,
+                    upiName: state.config.upiName,
+                    supportNo: state.config.supportNo
+                }).catch(() => {});
+            }
+        }
+
+        function applySupportUI() {
+            const digits = (state.config.supportNo || '9918734186').replace(/\D/g, '');
+            const wa = digits.length === 10 ? `91${digits}` : digits;
+            document.getElementById('sup-wa-text').textContent = `+${wa.slice(0, 2)} ${wa.slice(2)}`;
+            document.getElementById('sup-wa-link').href = `https://wa.me/${wa}`;
+        }
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                if (document.querySelector(`script[src="${src}"]`)) return resolve();
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+        }
+
+        async function initFirebaseIfConfigured() {
+            const raw = (state.config.firebaseConfigRaw || '').trim();
+            if (!raw) {
+                setCloudStatus('Local Vault Ready', false);
+                return;
+            }
+            try {
+                const cfg = JSON.parse(raw);
+                if (!cfg.databaseURL && !cfg.projectId) {
+                    setCloudStatus('Firebase Config Incomplete', false);
+                    return;
+                }
+                await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+                await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+                const app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
+                firebaseDb = app.database();
+                const snap = await firebaseDb.ref('bhart_ff_store').once('value');
+                const data = snap.val();
+                if (data) {
+                    if (Array.isArray(data.orders)) state.orders = data.orders;
+                    if (data.vault && typeof data.vault === 'object') state.vault = data.vault;
+                    if (Array.isArray(data.packs) && data.packs.length) state.packs = data.packs;
+                    if (data.upiId) state.config.upiId = data.upiId;
+                    if (data.upiName) state.config.upiName = data.upiName;
+                    if (data.supportNo) state.config.supportNo = data.supportNo;
+                    applySupportUI();
+                    renderPacks();
+                    renderBar();
+                }
+                setCloudStatus('Firebase Connected', true);
+            } catch (e) {
+                setCloudStatus('Firebase Error (Local Mode)', false);
+            }
         }
 
         function toast(msg, type = 'info') {
@@ -398,7 +537,7 @@
 
         function renderPacks() {
             const grid = document.getElementById('packs-grid');
-            let items = [...PACKS];
+            let items = [...state.packs];
             if (state.search.trim()) {
                 const q = state.search.trim().toLowerCase();
                 items = items.filter(p => p.name.toLowerCase().includes(q));
@@ -407,12 +546,12 @@
             if (state.sort === 'desc') items.sort((a, b) => b.price - a.price);
 
             grid.innerHTML = items.map(p => {
-                const active = state.selectedPack.id === p.id ? 'pack-selected' : '';
+                const active = state.selectedPack && state.selectedPack.id === p.id ? 'pack-selected' : '';
                 const stockBadge = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">${getUnusedCount(p.denom)} left</span>`;
                 return `
                     <button type="button" data-pack-id="${p.id}" class="pack-card ${active} rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
-                        <div class="pack-art rounded-xl p-4 flex items-center justify-center" style="--glow:${p.glow}">
-                            <i class="fa-solid ${p.icon} text-2xl text-amber-300"></i>
+                        <div class="pack-art rounded-xl p-4 flex items-center justify-center" style="--glow:${p.glow || 'rgba(56,189,248,0.3)'}">
+                            <i class="fa-solid ${p.icon || 'fa-ticket'} text-2xl text-amber-300"></i>
                         </div>
                         <div class="space-y-1">
                             <div class="flex items-center justify-between gap-1">
@@ -431,7 +570,7 @@
 
             grid.querySelectorAll('[data-pack-id]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const pack = PACKS.find(x => x.id === btn.dataset.packId);
+                    const pack = state.packs.find(x => x.id === btn.dataset.packId);
                     if (!pack) return;
                     state.selectedPack = pack;
                     state.activeDenom = String(pack.denom);
@@ -442,11 +581,12 @@
         }
 
         function renderBar() {
-            const p = state.selectedPack;
+            const p = state.selectedPack || state.packs[0];
+            if (!p) return;
             document.getElementById('bar-pack-name').textContent = p.name;
             document.getElementById('bar-price').textContent = `₹${p.price}`;
             document.getElementById('bar-mrp').textContent = `₹${p.mrp}`;
-            document.getElementById('bar-art').innerHTML = `<i class="fa-solid ${p.icon} text-amber-300"></i>`;
+            document.getElementById('bar-art').innerHTML = `<i class="fa-solid ${p.icon || 'fa-ticket'} text-amber-300"></i>`;
             const stockEl = document.getElementById('bar-stock');
             const left = getUnusedCount(p.denom);
             stockEl.textContent = left > 0 ? `${left} codes ready` : 'Out of stock';
@@ -457,7 +597,7 @@
         }
 
         function openCheckout() {
-            const p = state.selectedPack;
+            const p = state.selectedPack || state.packs[0];
             document.getElementById('co-summary').textContent = `${p.name} — ₹${p.price}`;
 
             const stockNote = document.getElementById('co-stock-note');
@@ -483,7 +623,7 @@
                 toast('कृपया सही 12-digit UTR नंबर डालें', 'error');
                 return;
             }
-            const p = state.selectedPack;
+            const p = state.selectedPack || state.packs[0];
             const order = {
                 id: 'ORD-' + Date.now().toString().slice(-6),
                 packId: p.id,
@@ -536,7 +676,7 @@
                                    <p class="text-[10px] uppercase text-emerald-300 font-bold">Your One-Time Redeem Code</p>
                                    <p class="font-mono text-sm font-extrabold text-white tracking-wider">${o.deliveredCode}</p>
                                </div>
-                               <button type="button" onclick="navigator.clipboard.writeText('${o.deliveredCode}');alert('Code copied!')" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold">Copy</button>
+                               <button type="button" onclick="navigator.clipboard.writeText('${o.deliveredCode}')" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold">Copy</button>
                            </div>`
                         : '';
                     return `
@@ -556,23 +696,45 @@
             modal.classList.add('flex');
         }
 
-        function openAdmin() {
-            const authed = sessionStorage.getItem(STORAGE_KEYS.adminAuthed) === '1';
-            if (!authed) {
-                const pin = prompt('Admin Password डालें:');
-                if (pin !== state.config.adminPin) {
-                    toast('गलत Admin Password', 'error');
-                    return;
-                }
-                sessionStorage.setItem(STORAGE_KEYS.adminAuthed, '1');
-            }
+        function showAdminPanel() {
             document.getElementById('cfg-upi-id').value = state.config.upiId;
             document.getElementById('cfg-upi-name').value = state.config.upiName;
+            document.getElementById('cfg-support-no').value = state.config.supportNo;
+            document.getElementById('cfg-firebase-json').value = state.config.firebaseConfigRaw || '';
             renderAdminOrders();
             renderVault();
             const modal = document.getElementById('admin-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function openAdmin() {
+            const authed = sessionStorage.getItem(STORAGE_KEYS.adminAuthed) === '1';
+            if (authed) {
+                showAdminPanel();
+                return;
+            }
+            document.getElementById('admin-pass-input').value = '';
+            document.getElementById('admin-login-err').classList.add('hidden');
+            const loginModal = document.getElementById('admin-login-modal');
+            loginModal.classList.remove('hidden');
+            loginModal.classList.add('flex');
+            setTimeout(() => document.getElementById('admin-pass-input').focus(), 80);
+        }
+
+        function submitAdminLogin() {
+            const input = document.getElementById('admin-pass-input');
+            const err = document.getElementById('admin-login-err');
+            if (input.value === state.config.adminPin) {
+                sessionStorage.setItem(STORAGE_KEYS.adminAuthed, '1');
+                closeModal('admin-login-modal');
+                showAdminPanel();
+            } else {
+                err.textContent = 'गलत Admin Password — दोबारा कोशिश करें।';
+                err.classList.remove('hidden');
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 400);
+            }
         }
 
         function renderAdminOrders() {
@@ -695,6 +857,19 @@
         document.getElementById('close-orders').addEventListener('click', () => closeModal('orders-modal'));
         document.getElementById('admin-btn').addEventListener('click', openAdmin);
         document.getElementById('close-admin').addEventListener('click', () => closeModal('admin-modal'));
+        document.getElementById('close-admin-login').addEventListener('click', () => closeModal('admin-login-modal'));
+        document.getElementById('admin-login-submit').addEventListener('click', submitAdminLogin);
+        document.getElementById('admin-pass-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') submitAdminLogin();
+        });
+        document.getElementById('toggle-admin-pass').addEventListener('click', () => {
+            const input = document.getElementById('admin-pass-input');
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            document.getElementById('toggle-admin-pass').innerHTML = isPass
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
+        });
 
         document.querySelectorAll('.admin-tab').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -708,14 +883,31 @@
         });
 
         document.getElementById('add-denom-btn').addEventListener('click', () => {
-            const val = String(parseInt(document.getElementById('new-denom-input').value, 10) || '');
-            if (!val) return;
-            if (!state.vault[val]) state.vault[val] = [];
-            state.activeDenom = val;
+            const denomVal = parseInt(document.getElementById('new-denom-input').value, 10);
+            if (!denomVal || denomVal < 1) return toast('सही ₹ amount डालें', 'error');
+            const sellVal = parseInt(document.getElementById('new-price-input').value, 10) || denomVal;
+            const key = String(denomVal);
+            if (!state.vault[key]) state.vault[key] = [];
+            if (!state.packs.some(p => p.denom === denomVal)) {
+                state.packs.push({
+                    id: `rc-${denomVal}`,
+                    name: `₹${denomVal} Redeem Code`,
+                    denom: denomVal,
+                    price: sellVal,
+                    mrp: Math.round(sellVal * 1.12),
+                    glow: 'rgba(56,189,248,0.32)',
+                    icon: 'fa-ticket'
+                });
+                state.packs.sort((a, b) => a.denom - b.denom);
+            }
+            state.activeDenom = key;
             document.getElementById('new-denom-input').value = '';
+            document.getElementById('new-price-input').value = '';
             saveAll();
+            renderPacks();
+            renderBar();
             renderVault();
-            toast(`₹${val} सेक्शन बन गया`);
+            toast(`₹${denomVal} का पैक और Vault सेक्शन जुड़ गया!`);
         });
 
         document.getElementById('save-vault-codes-btn').addEventListener('click', () => {
@@ -749,15 +941,21 @@
             toast(`₹${key} के used codes हटा दिए गए`);
         });
 
-        document.getElementById('save-cfg-btn').addEventListener('click', () => {
+        document.getElementById('save-cfg-btn').addEventListener('click', async () => {
             state.config.upiId = document.getElementById('cfg-upi-id').value.trim() || state.config.upiId;
             state.config.upiName = document.getElementById('cfg-upi-name').value.trim() || state.config.upiName;
+            state.config.supportNo = document.getElementById('cfg-support-no').value.trim() || state.config.supportNo;
+            state.config.firebaseConfigRaw = document.getElementById('cfg-firebase-json').value.trim();
             saveAll();
-            toast('UPI Settings save हो गईं');
+            applySupportUI();
+            await initFirebaseIfConfigured();
+            toast('Settings save हो गईं!');
         });
 
+        applySupportUI();
         renderPacks();
         renderBar();
+        initFirebaseIfConfigured();
     </script>
 </body>
 </html>

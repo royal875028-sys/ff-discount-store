@@ -447,7 +447,7 @@
     <script>
         const STORAGE_KEYS = {
             orders: 'bhart_ff_orders_v3',
-            vault: 'bhart_ff_redeem_vault_v4',
+            vault: 'bhart_ff_redeem_vault_v5',
             packs: 'bhart_ff_packs_v6',
             config: 'bhart_ff_config_v4',
             adminAuthed: 'bhart_ff_admin_auth_v3'
@@ -477,7 +477,7 @@
         };
 
         const DEFAULT_VAULT = {
-            '100': [{ code: 'DEMO-RC100-K9L0', used: false, orderId: null, usedAt: null }]
+            '100': []
         };
 
         let state = {
@@ -487,7 +487,7 @@
             selectedPack: null,
             activeDenom: '100',
             orders: loadJson(STORAGE_KEYS.orders, []),
-            vault: loadJson(STORAGE_KEYS.vault, DEFAULT_VAULT),
+            vault: sanitizeVault(loadJson(STORAGE_KEYS.vault, DEFAULT_VAULT)),
             config: { ...DEFAULT_CONFIG, ...loadJson(STORAGE_KEYS.config, DEFAULT_CONFIG) },
             pendingScreenshot: ''
         };
@@ -495,6 +495,20 @@
         state.selectedPack = state.packs[0];
 
         let firebaseDb = null;
+
+        function sanitizeVault(rawVault) {
+            const out = {};
+            if (!rawVault || typeof rawVault !== 'object') return { '100': [] };
+            for (const [denom, list] of Object.entries(rawVault)) {
+                if (!Array.isArray(list)) {
+                    out[denom] = [];
+                    continue;
+                }
+                out[denom] = list.filter(item => item && item.code !== 'DEMO-RC100-K9L0');
+            }
+            if (!out['100']) out['100'] = [];
+            return out;
+        }
 
         function loadJson(key, fallback) {
             try {
@@ -623,7 +637,7 @@
                             return;
                         }
                         if (Array.isArray(data.orders)) state.orders = data.orders;
-                        if (data.vault && typeof data.vault === 'object') state.vault = data.vault;
+                        if (data.vault && typeof data.vault === 'object') state.vault = sanitizeVault(data.vault);
                         if (Array.isArray(data.packs) && data.packs.length) {
                             state.packs = data.packs;
                             const currentId = state.selectedPack && state.selectedPack.id;
@@ -1076,12 +1090,47 @@
             document.getElementById('vault-used-count').textContent = `Used: ${used.length}`;
 
             document.getElementById('vault-unused-list').innerHTML = unused.length
-                ? unused.map(x => `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-500/20 text-emerald-200">${x.code}</div>`).join('')
+                ? unused.map((x, i) => `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between gap-2">
+                        <span class="truncate">${x.code}</span>
+                        <button type="button" data-del-code="${encodeURIComponent(x.code)}" data-del-used="0" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px] shrink-0">Remove</button>
+                    </div>
+                `).join('')
                 : `<p class="text-slate-500">कोई unused code नहीं है।</p>`;
 
             document.getElementById('vault-used-list').innerHTML = used.length
-                ? used.map(x => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 flex justify-between"><span>${x.code}</span><span>${x.orderId || ''}</span></div>`).join('')
+                ? used.map(x => `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-between gap-2">
+                        <span class="truncate">${x.code}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] text-slate-500">${x.orderId || ''}</span>
+                            <button type="button" data-del-code="${encodeURIComponent(x.code)}" data-del-used="1" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[10px]">Remove</button>
+                        </div>
+                    </div>
+                `).join('')
                 : `<p class="text-slate-500">अभी कोई code इस्तेमाल नहीं हुआ।</p>`;
+
+            document.querySelectorAll('[data-del-code]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetCode = decodeURIComponent(btn.dataset.delCode);
+                    const isUsed = btn.dataset.delUsed === '1';
+                    const key = state.activeDenom;
+                    const arr = state.vault[key] || [];
+                    let removed = false;
+                    state.vault[key] = arr.filter(entry => {
+                        if (!removed && entry.code === targetCode && Boolean(entry.used) === isUsed) {
+                            removed = true;
+                            return false;
+                        }
+                        return true;
+                    });
+                    saveAll();
+                    renderPacks();
+                    renderBar();
+                    renderVault();
+                    toast('Code remove हो गया!');
+                });
+            });
         }
 
         function closeModal(id) {

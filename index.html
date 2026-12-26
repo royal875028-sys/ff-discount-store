@@ -535,7 +535,7 @@
             localStorage.setItem(STORAGE_KEYS.packs, JSON.stringify(state.packs));
             localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(state.config));
             if (firebaseDb) {
-                firebaseDb.ref('bhart_ff_store').set({
+                const payload = {
                     orders: state.orders,
                     vault: state.vault,
                     packs: state.packs,
@@ -543,9 +543,24 @@
                     upiName: state.config.upiName,
                     supportNo: state.config.supportNo,
                     storeTitle: state.config.storeTitle,
-                    logoImage: state.config.logoImage
-                }).catch(() => {});
+                    logoImage: state.config.logoImage,
+                    updatedAt: Date.now()
+                };
+                return firebaseDb.ref('bhart_ff_store').set(payload)
+                    .then(() => {
+                        setCloudStatus('Firebase Connected', true);
+                        showErrBanner('');
+                        return true;
+                    })
+                    .catch((err) => {
+                        const code = err && err.code ? err.code : 'WRITE_FAILED';
+                        setCloudStatus('Firebase Write Blocked', false);
+                        showErrBanner('Admin changes Cloud par save nahi hue (' + code + '): Firebase Console -> Realtime Database -> Rules me ".write": true publish karein.');
+                        toast('Cloud save failed (' + code + ') — sirf is device me save hua', 'error');
+                        return false;
+                    });
             }
+            return Promise.resolve(false);
         }
 
         function applySupportUI() {
@@ -599,8 +614,10 @@
             }
             try {
                 setCloudStatus('Connecting Firebase...', false);
-                await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-                await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+                await Promise.all([
+                    loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js'),
+                    loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')
+                ]);
                 const app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
                 firebaseDb = app.database();
 
@@ -609,7 +626,7 @@
                     if (document.getElementById('cloud-status-text')?.textContent?.includes('Connecting')) {
                         setCloudStatus('Firebase Sync Ready (Tap to Retry)', false);
                     }
-                }, 7000);
+                }, 3500);
 
                 // Monitor actual RTDB WebSocket/HTTP connection state
                 firebaseDb.ref('.info/connected').on('value', (snap) => {
@@ -1304,9 +1321,7 @@
         document.getElementById('save-branding-btn').addEventListener('click', () => {
             const t = document.getElementById('cfg-store-title').value.trim();
             if (t) state.config.storeTitle = t;
-            saveAll();
-            applyBrandingUI();
-            toast('Header Logo & Title save हो गए!');
+            saveAll().then(ok => { applyBrandingUI(); toast(ok ? 'Header Logo & Title Cloud par save हो गए!' : 'Local save हुआ — Firebase Rules चेक करें', ok ? 'info' : 'error'); });
         });
         document.getElementById('reset-logo-btn').addEventListener('click', () => {
             state.config.logoImage = '';

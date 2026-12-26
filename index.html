@@ -83,7 +83,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <button type="button" id="cloud-status-text" title="Sync Status" class="text-[11px] text-amber-300 font-semibold truncate text-left hover:underline">Local Vault Ready</button>
+                        <button type="button" id="cloud-status-text" title="Tap to retry Firebase sync" class="text-[11px] text-amber-300 font-semibold truncate text-left hover:underline">Local Vault Ready</button>
                     </div>
                 </div>
             </div>
@@ -539,70 +539,99 @@
             });
         }
 
-        async function initFirebaseIfConfigured() {
-            const raw = (state.config.firebaseConfigRaw || '').trim();
-            if (!raw) {
-                setCloudStatus('Local Vault Ready', false);
+        let firebaseListenerAttached = false;
+
+        function showErrBanner(msg) {
+            const box = document.getElementById('err-box');
+            if (!box) return;
+            if (!msg) {
+                box.classList.add('hidden');
+                box.textContent = '';
                 return;
             }
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        async function initFirebaseIfConfigured() {
+            let raw = (state.config.firebaseConfigRaw || '').trim();
+            if (!raw) {
+                raw = DEFAULT_CONFIG.firebaseConfigRaw.trim();
+                state.config.firebaseConfigRaw = raw;
+            }
+            let cfg;
             try {
-                const cfg = JSON.parse(raw);
-                if (!cfg.databaseURL && !cfg.projectId) {
-                    setCloudStatus('Firebase Config Incomplete', false);
-                    return;
-                }
+                cfg = JSON.parse(raw);
+            } catch (e) {
+                setCloudStatus('Firebase JSON Invalid', false);
+                showErrBanner('Firebase Config JSON invalid है — Admin → Settings में सही JSON डालें।');
+                return;
+            }
+            if (!cfg.databaseURL) {
+                cfg.databaseURL = 'https://ff-discount-store-59e3b-default-rtdb.firebaseio.com';
+            }
+            try {
+                setCloudStatus('Connecting Firebase...', false);
                 await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
                 await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
                 const app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
                 firebaseDb = app.database();
-                firebaseDb.ref('bhart_ff_store').on('value', (snap) => {
-                    const data = snap.val();
-                    if (!data) return;
-                    if (Array.isArray(data.orders)) state.orders = data.orders;
-                    if (data.vault && typeof data.vault === 'object') state.vault = data.vault;
-                    if (Array.isArray(data.packs) && data.packs.length) {
-                        state.packs = data.packs;
-                        const currentId = state.selectedPack && state.selectedPack.id;
-                        state.selectedPack = state.packs.find(p => p.id === currentId) || state.packs[0];
-                    }
-                    if (data.upiId) state.config.upiId = data.upiId;
-                    if (data.upiName) state.config.upiName = data.upiName;
-                    if (data.supportNo) state.config.supportNo = data.supportNo;
-                    if (data.storeTitle) state.config.storeTitle = data.storeTitle;
-                    if (typeof data.logoImage === 'string') state.config.logoImage = data.logoImage;
-                    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
-                    localStorage.setItem(STORAGE_KEYS.vault, JSON.stringify(state.vault));
-                    localStorage.setItem(STORAGE_KEYS.packs, JSON.stringify(state.packs));
-                    applyBrandingUI();
-                    };
-            reader.readAsDataURL(file);
-        });
-        document.getElementById('save-branding-btn').addEventListener('click', () => {
-            const t = document.getElementById('cfg-store-title').value.trim();
-            if (t) state.config.storeTitle = t;
-            saveAll();
-            applyBrandingUI();
-            toast('Header Logo & Title save हो गए!');
-        });
-        document.getElementById('reset-logo-btn').addEventListener('click', () => {
-            state.config.logoImage = '';
-            document.getElementById('cfg-logo-file').value = '';
-            saveAll();
-            applyBrandingUI();
-            toast('Default logo restore हो गया!');
-        });
 
-        applyBrandingUI();
-        applySupportUI();
-                    renderPacks();
-                    renderBar();
-                    renderAdminPacks();
-                    renderAdminOrders();
-                    renderVault();
+                // Monitor actual RTDB WebSocket/HTTP connection state
+                firebaseDb.ref('.info/connected').on('value', (snap) => {
+                    const connected = !!snap.val();
+                    if (connected) {
+                        setCloudStatus('Firebase Connected', true);
+                        showErrBanner('');
+                    } else {
+                        setCloudStatus('Firebase Connecting / Rules Check', false);
+                    }
                 });
-                setCloudStatus('Firebase Connected', true);
+
+                if (!firebaseListenerAttached) {
+                    firebaseListenerAttached = true;
+                    const ref = firebaseDb.ref('bhart_ff_store');
+                    ref.on('value', (snap) => {
+                        showErrBanner('');
+                        const data = snap.val();
+                        if (!data) {
+                            // Seed initial store node if empty
+                            saveAll();
+                            return;
+                        }
+                        if (Array.isArray(data.orders)) state.orders = data.orders;
+                        if (data.vault && typeof data.vault === 'object') state.vault = data.vault;
+                        if (Array.isArray(data.packs) && data.packs.length) {
+                            state.packs = data.packs;
+                            const currentId = state.selectedPack && state.selectedPack.id;
+                            state.selectedPack = state.packs.find(p => p.id === currentId) || state.packs[0];
+                        }
+                        if (data.upiId) state.config.upiId = data.upiId;
+                        if (data.upiName) state.config.upiName = data.upiName;
+                        if (data.supportNo) state.config.supportNo = data.supportNo;
+                        if (data.storeTitle) state.config.storeTitle = data.storeTitle;
+                        if (typeof data.logoImage === 'string') state.config.logoImage = data.logoImage;
+                        localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(state.orders));
+                        localStorage.setItem(STORAGE_KEYS.vault, JSON.stringify(state.vault));
+                        localStorage.setItem(STORAGE_KEYS.packs, JSON.stringify(state.packs));
+                        localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(state.config));
+                        document.getElementById('cloud-status-text').addEventListener('click', () => { toast('Firebase sync retry...'); initFirebaseIfConfigured(); });
+        applyBrandingUI();
+                        applySupportUI();
+                        renderPacks();
+                        renderBar();
+                        renderAdminPacks();
+                        renderAdminOrders();
+                        renderVault();
+                    }, (err) => {
+                        const code = err && err.code ? err.code : 'PERMISSION_DENIED';
+                        setCloudStatus('Firebase Rules Blocked', false);
+                        showErrBanner('Realtime Database Read Error (' + code + '): Firebase Console → Build → Realtime Database → Rules में JSON Publish करें।');
+                    });
+                }
             } catch (e) {
                 setCloudStatus('Firebase Error (Local Mode)', false);
+                showErrBanner('Firebase init error: ' + (e && e.message ? e.message : 'Unknown error'));
             }
         }
 
